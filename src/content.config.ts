@@ -1,17 +1,28 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod'
 import { glob } from 'astro/loaders';
-import { basename } from 'node:path';
+import { basename, dirname } from 'node:path';
 
 const posts = defineCollection({
   loader: glob({
     pattern: "**/*.md",
     base: "./src/content/posts",
-    generateId: ({ entry }) => basename(entry, '.md'),
+    generateId: ({ entry, data }) => {
+      const folder = dirname(entry);
+      const id = basename(entry, '.md');
+      const match = id.match(/^(\d{4}-\d{2}-\d{2})-/);
+      // これで `blog/2` みたいになりうる数字のみのファイルも落ちる
+      if (!match) throw new Error(`[invalid post] fileName must start with YYYY-MM-DD-: ${entry}`);
+
+      const idDate = match[1];
+      if (idDate !== data.date) throw new Error(`[invalid post] fileName must match the frontmatter date: ${entry}`);
+      if (idDate.slice(0, 4) !== folder) throw new Error(`[invalid post] folder name must match the fileName year: ${entry}`);
+      return id;
+    }
   }),
   schema: z.object({
     title: z.string(),
-    date: z.string(),
+    date: z.iso.date(),
     tags: z.array(z.string().regex(/^[a-zA-Z_-]+$/)).default([]),
     status: z.enum(['public', 'unlisted', 'unpublished']).optional().default('public'),
     custom_excerpt: z.string().optional(),
