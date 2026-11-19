@@ -12,7 +12,7 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.string(),
-    tags: z.array(z.string()).default([]),
+    tags: z.array(z.string().regex(/^[a-zA-Z_-]+$/)).default([]),
     status: z.enum(['public', 'unlisted', 'unpublished']).optional().default('public'),
     custom_excerpt: z.string().optional(),
   }),

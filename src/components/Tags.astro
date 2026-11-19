@@ -1,4 +1,6 @@
 ---
+import { tagPath } from '../utils/paths';
+
 interface Props {
   tagsArr: string[];
   isLink: boolean;
@@ -10,7 +12,7 @@ const { tagsArr, isLink, class: className, ...rest } = Astro.props;
 ---
 <div class:list={['tags', className]} {...rest}>
   {tagsArr.map((tag) => isLink ? (
-    <a class="tag" href={`/blog/tag/${encodeURIComponent(tag)}/`}>
+    <a class="tag" href={tagPath(tag)}>
       <span data-pagefind-filter="tag">{tag}</span>
     </a>
   ) : (

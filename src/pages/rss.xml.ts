@@ -3,6 +3,7 @@ import type { APIContext } from 'astro';
 import { getSortedPosts, getListedPosts } from '../utils/getPosts';
 import { generateExcerpt } from '../utils/generateExcerpt';
 import getPostMetadata from '../utils/postMetadata';
+import { postPath } from '../utils/paths';
 
 export async function GET(context: APIContext) {
   if (!context.site) throw new Error('site is not configured in astro.config.ts');
@@ -21,7 +22,7 @@ export async function GET(context: APIContext) {
         title: title,
         pubDate: new Date(date),
         description: description,
-        link: `/blog/${slug}/`,
+        link: postPath(slug),
         categories: tags,
       };
     }),

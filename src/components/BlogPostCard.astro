@@ -1,6 +1,7 @@
 ---
 import { type BlogPostWithExcerpt } from '../utils/type'
 import getPostMetadata from '../utils/postMetadata';
+import { postPath } from '../utils/paths';
 import Tags from './Tags.astro';
 import FormattedDate from './FormattedDate.astro';
 
@@ -19,7 +20,7 @@ const { excerpt } = post;
       <Tags tagsArr={tags} isLink={true} class="card-tags" />
     )}
   </div>
-  <h3 class="marker"><a href={`/blog/${slug}/`} class="title-link">{title}</a></h3>
+  <h3 class="marker"><a href={postPath(slug)} class="title-link">{title}</a></h3>
   {excerpt && (
     <p class="excerpt">{excerpt}</p>
   )}

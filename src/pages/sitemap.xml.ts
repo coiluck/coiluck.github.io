@@ -1,14 +1,12 @@
 import type { APIContext } from 'astro';
 import { getSortedPosts, getListedPosts, getAllTags, getPostsByTag, POSTS_PER_PAGE } from '../utils/getPosts';
+import { blogPath, tagPath, postPath } from '../utils/paths';
 import getPostMetadata from '../utils/postMetadata';
+import type { BlogPost } from '../utils/type';
 
-// 1ページ目は `/blog/`、2ページ目以降は `/blog/2/`
-function paginatedPaths(basePath: string, postCount: number): string[] {
-  const lastPage = Math.max(1, Math.ceil(postCount / POSTS_PER_PAGE));
-  return Array.from(
-    { length: lastPage },
-    (_, i) => (i === 0 ? basePath : `${basePath}${i + 1}/`)
-  );
+function getPageNumbers(posts: BlogPost[]): number[] {
+  const lastPage = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+  return Array.from({ length: lastPage }, (_, i) => i + 1);
 }
 
 export async function GET(context: APIContext) {
@@ -23,12 +21,9 @@ export async function GET(context: APIContext) {
     '/',
     '/about/',
     '/content/',
-    ...paginatedPaths('/blog/', publicPosts.length),
-    ...tags.flatMap((tag) => {
-      const taggedCount = getPostsByTag(publicPosts, tag).length;
-      return paginatedPaths(`/blog/tag/${encodeURIComponent(tag)}/`, taggedCount);
-    }),
-    ...publicPosts.map((post) => `/blog/${getPostMetadata(post).slug}/`),
+    ...getPageNumbers(publicPosts).map((page) => blogPath(page)),
+    ...tags.flatMap((tag) => getPageNumbers(getPostsByTag(publicPosts, tag)).map((page) => tagPath(tag, page))),
+    ...publicPosts.map((post) => postPath(getPostMetadata(post).slug)),
   ];
 
   const urls = paths

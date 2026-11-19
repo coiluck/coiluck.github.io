@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
+import { blogPath } from '../utils/paths';
 import backIcon from '../assets/images/back.svg';
 ---
-<a href="/blog/" class="top-button-container">
+<a href={blogPath()} class="top-button-container">
   <div class="circle-button">
     <Image src={backIcon} alt="" />
   </div>
@@ -94,19 +95,14 @@ import backIcon from '../assets/images/back.svg';
   }
 </style>
 <script>
+  import { isPaginatedPath } from '../utils/paths';
+
   document.addEventListener('DOMContentLoaded', () => {
     // `Top`ボタンの挙動
     const referrer = document.referrer;
     if (referrer) {
-      const referrerUrl = new URL(referrer);
-      const path = referrerUrl.pathname;
-      // 一覧系だけ保存する
-      // 一覧: /blog/, /blog/2, /blog/3 ... , /blog/tag/xxx/
-      const isListPage =
-        path === '/blog/' ||
-        /^\/blog\/\d+\/?$/.test(path) ||
-        path.startsWith('/blog/tag/');
-      if (isListPage) {
+      const path = new URL(referrer).pathname;
+      if (isPaginatedPath(path, 'blog') || isPaginatedPath(path, 'tag')) {
         sessionStorage.setItem('lastListPage', referrer);
       }
     }

@@ -2,6 +2,7 @@
 import type { GetStaticPathsOptions, Page } from 'astro';
 import { getSortedPosts, getListedPosts, getAllTags, getPostsByTag, POSTS_PER_PAGE } from '../../../../utils/getPosts';
 import { addExcerpts } from '../../../../utils/generateExcerpt';
+import { blogPath, tagPath } from '../../../../utils/paths';
 import type { BlogPostWithExcerpt } from '../../../../utils/type';
 import Layout from '../../../../layouts/Layout.astro';
 import Topbar from '../../../../components/Topbar.astro';
@@ -18,16 +19,11 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const allSortedPosts = await getSortedPosts();
   const listedPosts = addExcerpts(getListedPosts(allSortedPosts));
 
-  // すべてのタグを収集
   const allTags = getAllTags(listedPosts);
-
-  // 各タグごとにページを生成
   const paths = [];
 
   for (const tag of allTags) {
-    // 現在のタグが含まれる投稿のみをフィルタリング
     const filteredPosts = getPostsByTag(listedPosts, tag);
-    // ページネーション実行
     const paginatedPosts = paginate(filteredPosts, {
       params: { tag },
       pageSize: POSTS_PER_PAGE,
@@ -61,13 +57,13 @@ const ogDescription = "書く、これしか出来ないから";
   <main>
     <div class="tag-header">
       <div class="tag-header-breadcrumb">
-        <a href="/blog/">Top</a>
+        <a href={blogPath()}>Top</a>
         <div
           class="tag-header-breadcrumb-separator"
           style={`--icon-url: url(${pankuzuIcon.src})`}
           role="img"
         />
-        <a href={`/blog/tag/${encodeURIComponent(tag)}/`}>{tag}</a>
+        <a href={tagPath(tag)}>{tag}</a>
       </div>
 
       <div class="tag-header-query">
