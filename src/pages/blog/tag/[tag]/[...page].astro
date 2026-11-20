@@ -1,8 +1,9 @@
 ---
 import type { GetStaticPathsOptions, Page } from 'astro';
+import { Image } from 'astro:assets';
 import { getSortedPosts, getListedPosts, getAllTags, getPostsByTag, POSTS_PER_PAGE } from '../../../../utils/getPosts';
 import { addExcerpts } from '../../../../utils/generateExcerpt';
-import { blogPath, tagPath } from '../../../../utils/paths';
+import { blogPath } from '../../../../utils/paths';
 import type { BlogPostWithExcerpt } from '../../../../utils/type';
 import Layout from '../../../../layouts/Layout.astro';
 import Topbar from '../../../../components/Topbar.astro';
@@ -13,7 +14,7 @@ import BlogPostCard from '../../../../components/BlogPostCard.astro';
 import Tags from '../../../../components/Tags.astro';
 import Pagination from '../../../../components/Pagination.astro';
 import Footer from '../../../../components/Footer.astro';
-import pankuzuIcon from '../../../../assets/images/pankuzu.svg';
+import backIcon from '../../../../assets/images/back.svg';
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
   const allSortedPosts = await getSortedPosts();
@@ -56,22 +57,17 @@ const ogDescription = "書く、これしか出来ないから";
 
   <main>
     <div class="tag-header">
-      <div class="tag-header-breadcrumb">
-        <a href={blogPath()}>Top</a>
-        <div
-          class="tag-header-breadcrumb-separator"
-          style={`--icon-url: url(${pankuzuIcon.src})`}
-          role="img"
-        />
-        <a href={tagPath(tag)}>{tag}</a>
-      </div>
-
-      <div class="tag-header-query">
-        <span>WHERE</span>
-        <span>tag</span>
-        <span>=</span>
-        <Tags tagsArr={[tag]} isLink={false} />
-      </div>
+      <span class="clause">FROM</span>
+      <a href={blogPath()} class="all-articles">
+        <div class="circle-button">
+          <Image src={backIcon} alt="" />
+        </div>
+        <span class="text">all_articles</span>
+      </a>
+      <span class="clause">WHERE</span>
+      <span>tag</span>
+      <span>=</span>
+      <Tags tagsArr={[tag]} isLink={false} />
     </div>
 
     <BlogLine
@@ -106,66 +102,92 @@ const ogDescription = "書く、これしか出来ないから";
   .blog-header {
     padding-top: 8rem;
   }
+  .tag-header {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 70%;
+    margin: 0 auto;
+    font-size: 1.1rem;
+  }
   @media (max-width: 768px) {
     .blog-header {
       padding-top: 6rem;
     }
-  }
-  .tag-header {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin: 0 auto;
-    width: 70%;
-  }
-  @media (max-width: 768px) {
     .tag-header {
       width: 90%;
     }
   }
-  .tag-header-breadcrumb {
+  .tag-header .clause {
+    opacity: .7;
+  }
+  .tag-header .all-articles {
     display: flex;
     align-items: center;
-    gap: .5rem;
-    font-size: 1rem;
-  }
-  .tag-header-breadcrumb a {
-    position: relative;
-    color: var(--text);
+    border-bottom: 1px solid var(--accent);
+    background: linear-gradient(
+      to top,
+      rgb(from var(--accent) r g b / .2),
+      transparent 90%
+    );
     text-decoration: none;
-    transition: all 0.3s ease;
-  }
-  .tag-header-breadcrumb a::before {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background-color: var(--text);
-    transform: scaleY(0.5);
-    transform-origin: bottom;
-    transition: width 0.3s ease;
-  }
-  .tag-header-breadcrumb a:hover::before {
-    width: 100%;
-  }
-  .tag-header-breadcrumb-separator {
-    width: .8rem;
-    height: .8rem;
-    background-color: var(--text);
-    mask-image: var(--icon-url);
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
     user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
   }
-  .tag-header-query {
+  .circle-button {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    background-color: var(--accent);
+    border-radius: 50%;
     display: flex;
-    gap: .5rem;
+    justify-content: center;
     align-items: center;
-    font-size: 1.1rem;
+    margin-right: 10px;
   }
+  .circle-button img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    height: 60%;
+    object-fit: contain;
+    overflow: hidden;
+  }
+  .all-articles:hover .circle-button img {
+    animation: arrowAnimation 0.9s ease-in-out infinite;
+  }
+  @keyframes arrowAnimation {
+    0% {
+      transform: translate(-50%, -50%) translateX(0);
+      opacity: 1;
+    }
+    20% {
+      transform: translate(-50%, -50%) translateX(-150%);
+      opacity: 0;
+    }
+    40% {
+      transform: translate(-50%, -50%) translateX(150%);
+      opacity: 0;
+    }
+    66% {
+      transform: translate(-50%, -50%) translateX(0);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) translateX(0);
+      opacity: 1;
+    }
+  }
+  .text {
+    font-size: 1.1rem;
+    color: var(--text);
+  }
+
   main {
     display: flex;
     flex-direction: column;

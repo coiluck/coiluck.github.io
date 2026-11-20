@@ -3,16 +3,15 @@ import { Image } from 'astro:assets';
 import { blogPath } from '../utils/paths';
 import backIcon from '../assets/images/back.svg';
 ---
-<a href={blogPath()} class="top-button-container">
+<a href={blogPath()} class="back-to-list-container">
   <div class="circle-button">
     <Image src={backIcon} alt="" />
   </div>
-  <span class="top-text">Top</span>
+  <span class="text">Articles</span>
 </a>
 
 <style>
-  /* 個別の記事のTopへボタン */
-  .top-button-container {
+  .back-to-list-container {
     display: flex;
     align-items: center;
     position: relative;
@@ -25,7 +24,7 @@ import backIcon from '../assets/images/back.svg';
     -moz-user-select: none;
     -ms-user-select: none;
   }
-  .top-button-container::before {
+  .back-to-list-container::before {
     content: '';
     position: absolute;
     bottom: -0.2rem;
@@ -35,7 +34,7 @@ import backIcon from '../assets/images/back.svg';
     background-color: var(--accent);
     transition: width 0.3s ease-in-out;
   }
-  .top-button-container:hover::before {
+  .back-to-list-container:hover::before {
     width: 100%;
   }
   .circle-button {
@@ -59,7 +58,7 @@ import backIcon from '../assets/images/back.svg';
     object-fit: contain;
     overflow: hidden;
   }
-  .top-button-container:hover .circle-button img {
+  .back-to-list-container:hover .circle-button img {
     animation: arrowAnimation 0.9s ease-in-out infinite;
   }
   @keyframes arrowAnimation {
@@ -84,12 +83,12 @@ import backIcon from '../assets/images/back.svg';
       opacity: 1;
     }
   }
-  .top-text {
+  .text {
     font-size: 1.1rem;
     font-weight: var(--fw-bold);
   }
   @media (max-width: 768px) {
-    .top-button-container {
+    .back-to-list-container {
       margin-left: 5%;
     }
   }
@@ -98,7 +97,7 @@ import backIcon from '../assets/images/back.svg';
   import { isPaginatedPath } from '../utils/paths';
 
   document.addEventListener('DOMContentLoaded', () => {
-    // `Top`ボタンの挙動
+    // 一覧に戻るボタンの挙動（脚注で履歴が詰まれるので）
     const referrer = document.referrer;
     if (referrer) {
       const path = new URL(referrer).pathname;
@@ -109,9 +108,9 @@ import backIcon from '../assets/images/back.svg';
 
     // 戻り先があれば href を差し替える
     const lastPage = sessionStorage.getItem('lastListPage');
-    const topButton = document.querySelector<HTMLAnchorElement>('.top-button-container');
-    if (lastPage && topButton) {
-      topButton.href = lastPage;
+    const button = document.querySelector<HTMLAnchorElement>('.back-to-list-container');
+    if (lastPage && button) {
+      button.href = lastPage;
     }
   });
 </script>

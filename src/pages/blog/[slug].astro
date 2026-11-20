@@ -9,7 +9,7 @@ import BlogLine from '../../components/BlogLine.astro';
 import Tags from '../../components/Tags.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Footer from '../../components/Footer.astro';
-import TopButton from '../../components/TopButton.astro';
+import BackToList from '../../components/BackToList.astro';
 import '../../styles/link-card.css';
 import '../../styles/article.css';
 import '../../styles/note.css';
@@ -91,7 +91,7 @@ const markdown = post.body ?? '';
     />
   </article>
 
-  <TopButton />
+  <BackToList />
 
   <div style="height: 60px;"></div>
 
