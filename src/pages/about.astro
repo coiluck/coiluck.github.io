@@ -1,12 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Topbar from '../components/Topbar.astro';
 
 import IconImage from '../components/IconImage.astro';
 import LabelTitle from '../components/LabelTitle.astro';
 import LinkPreviewList from '../components/LinkPreviewList.astro';
 import MusicContainer from '../components/MusicContainer.astro';
 import Code from '../components/Code.astro';
+import LeftNav from '../components/LeftNav.astro';
 
 import Footer from '../components/Footer.astro'
 
@@ -62,10 +62,23 @@ const links = [
     url: 'https://mixi.social/@coiluck',
   },
 ];
+
+// 目次。text は下の LabelTitle の text（= id）と揃える
+const toc = [
+  { text: 'アカウント', depth: 1 },
+  { text: 'Love', depth: 1 },
+  { text: 'Novel', depth: 2 },
+  { text: 'Web Novel', depth: 2 },
+  { text: 'Comic', depth: 2 },
+  { text: 'Music', depth: 2 },
+  { text: 'Game', depth: 2 },
+  { text: '感謝', depth: 1 },
+  { text: 'サイトバナー', depth: 1 },
+].map((h) => ({ ...h, href: `#${encodeURIComponent(h.text)}` }));
 ---
 
 <Layout pageTitle="About" ogDescription="自己紹介">
-	<Topbar />
+  <LeftNav slot="left" items={toc} label="目次" />
 
   <div class="container">
 
@@ -172,15 +185,10 @@ const links = [
     }
     .content {
       flex: 1;
-      width: 70%;
+      width: 90%;
       margin: 0 auto;
       margin-bottom: 1rem;
       counter-reset: sec;
-    }
-    @media (max-width: 768px) {
-      .content {
-        width: 90%;
-      }
     }
 
     .about-head {

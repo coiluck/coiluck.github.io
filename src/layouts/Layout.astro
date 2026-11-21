@@ -1,5 +1,5 @@
 ---
-import Live2D from '../components/Live2D.astro';
+import Topbar from '../components/Topbar.astro';
 import '@fontsource/kiwi-maru/300.css';
 import '@fontsource/kiwi-maru/500.css';
 
@@ -94,6 +94,41 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
       body.loading {
         transition: none !important;
       }
+
+      .content:has(> .left) {
+        display: grid;
+        grid-template-columns: max(15%, 260px) minmax(0, 1fr);
+      }
+      .left {
+        --padding: 1rem;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100dvh;
+        padding: var(--padding);
+        padding-top: calc(6rem + var(--padding)); /* 6rem は top-bar の分 */
+        background-color: rgb(from var(--bg-mild) r g b / 0.5);
+        overflow: auto;
+      }
+      @supports (animation-timeline: scroll()) {
+        .left {
+          animation: left-shrink-top linear both;
+          animation-timeline: scroll(root);
+          animation-range: 0px 6rem;
+        }
+      }
+      @keyframes left-shrink-top {
+        from { padding-top: calc(6rem + var(--padding)); }
+        to { padding-top: var(--padding); }
+      }
+      @media (max-width: 768px) {
+        .content:has(> .left) {
+          display: block;
+        }
+        .left {
+          display: none;
+        }
+      }
     </style>
     <style is:global>
       * {
@@ -184,9 +219,18 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
       }
     </script>
 
-    <slot />
+    <Topbar />
 
-    <Live2D />
+    <div class="content">
+      {Astro.slots.has('left') &&
+        <aside class="left">
+          <slot name="left" />
+        </aside>
+      }
+      <div class="main">
+        <slot />
+      </div>
+    </div>
 
     <script is:inline>
       window.onload = () => {

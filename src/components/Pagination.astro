@@ -84,11 +84,11 @@ const { page } = Astro.props;
   }
   .pagination .page-link.prev {
     position: absolute;
-    left: 15%;
+    left: 5%;
   }
   .pagination .page-link.next {
     position: absolute;
-    right: 15%;
+    right: 5%;
   }
   .separator {
     padding: 0 0.5rem;
@@ -101,14 +101,5 @@ const { page } = Astro.props;
     mask-repeat: no-repeat;
     mask-position: center;
     background-color: var(--link);
-  }
-
-  @media (max-width: 768px) {
-    .pagination .page-link.prev {
-	    left: 5%;
-    }
-    .pagination .page-link.next {
-	    right: 5%;
-    }
   }
 </style>

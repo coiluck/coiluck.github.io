@@ -4,12 +4,12 @@ import { getSortedPosts } from '../../utils/getPosts';
 import getPostMetadata from '../../utils/postMetadata';
 import { generateExcerpt } from '../../utils/generateExcerpt';
 import Layout from '../../layouts/Layout.astro';
-import Topbar from '../../components/Topbar.astro';
 import BlogLine from '../../components/BlogLine.astro';
 import Tags from '../../components/Tags.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Footer from '../../components/Footer.astro';
 import BackToList from '../../components/BackToList.astro';
+import LeftNav from '../../components/LeftNav.astro';
 import '../../styles/link-card.css';
 import '../../styles/article.css';
 import '../../styles/note.css';
@@ -35,7 +35,11 @@ const isUnlisted = post.data.status === 'unlisted';
 
 const {title, date, tags } = getPostMetadata(post);
 
-const { Content } = await render(post);
+const { Content, headings: allHeadings } = await render(post);
+const headings = allHeadings.filter((h) => h.slug !== 'footnote-label');
+// 一番浅い見出しを depth 1 にそろえる
+const minDepth = Math.min(...headings.map((h) => h.depth));
+const toc = headings.map((h) => ({ href: `#${h.slug}`, text: h.text, depth: h.depth - minDepth + 1 }));
 
 const ogDescription = generateExcerpt(post, 30);
 
@@ -47,7 +51,7 @@ const markdown = post.body ?? '';
   isBlog
   noindex={isUnlisted}
 >
-  <Topbar />
+  <LeftNav slot="left" items={toc} label="目次" />
 
   <article
     class="blog-post"
@@ -99,15 +103,14 @@ const markdown = post.body ?? '';
 
   <style>
     article {
-      width: 70%;
-      margin: 8rem 0 0 15%;
+      width: 90%;
+      margin: 8rem auto 0;
       background: rgb(from var(--bg) r g b / .3);
       backdrop-filter: blur(1px);
     }
     @media (max-width: 768px) {
       article {
-        width: 90%;
-        margin: 6rem 0 0 5%;
+        margin-top: 6rem;
       }
     }
 

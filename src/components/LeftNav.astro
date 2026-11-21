@@ -1,0 +1,37 @@
+---
+// Layout の left スロットに入れる縦並びのリンク一覧
+interface Props {
+  items: { href: string; text: string; depth?: number }[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+<nav class="left-nav" aria-label={label}>
+  <ul>
+    {items.map(({ href, text, depth = 1 }) => (
+      <li style={`--depth: ${depth - 1}`}><a href={href}>{text}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .left-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+    list-style: none;
+  }
+  .left-nav li {
+    padding-left: calc(var(--depth) * 1rem);
+  }
+  .left-nav a {
+    color: var(--text);
+    font-size: .9rem;
+    text-decoration: none;
+  }
+  @media (hover: hover) {
+    .left-nav a:hover {
+      text-decoration: underline;
+    }
+  }
+</style>

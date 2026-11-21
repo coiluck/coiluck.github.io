@@ -3,8 +3,10 @@ import type { GetStaticPathsOptions, Page } from 'astro';
 import { getSortedPosts, getListedPosts, POSTS_PER_PAGE } from '../../utils/getPosts';
 import { addExcerpts } from '../../utils/generateExcerpt';
 import type { BlogPostWithExcerpt } from '../../utils/type';
+import getPostMetadata from '../../utils/postMetadata';
+import { postPath } from '../../utils/paths';
 import Layout from '../../layouts/Layout.astro';
-import Topbar from '../../components/Topbar.astro';
+import LeftNav from '../../components/LeftNav.astro';
 import BlogImage from '../../components/BlogImage.astro';
 import BlogLine from '../../components/BlogLine.astro';
 import Search from '../../components/Search.astro';
@@ -25,6 +27,11 @@ interface Props {
 }
 const { page } = Astro.props;
 
+const postLinks = page.data.map((post) => {
+  const { slug, title } = getPostMetadata(post);
+  return { href: postPath(slug), text: title };
+});
+
 // OGP用
 const ogDescription = "書く、これしか出来ないから";
 ---
@@ -33,7 +40,7 @@ const ogDescription = "書く、これしか出来ないから";
   ogDescription={ogDescription}
   isBlog
 >
-  <Topbar />
+  <LeftNav slot="left" items={postLinks} label="このページの記事" />
 
   <div class="blog-header">
     <BlogImage />
@@ -52,7 +59,7 @@ const ogDescription = "書く、これしか出来ないから";
     </div>
 
     <BlogLine
-      pcSize={70}
+      pcSize={90}
       smSize={90}
       isNeedMargin={false}
     />
@@ -82,11 +89,6 @@ const ogDescription = "書く、これしか出来ないから";
     flex-direction: column;
     gap: 2rem;
     margin: 0 auto;
-    width: 70%;
-  }
-  @media (max-width: 768px) {
-    .blog-content {
-      width: 90%;
-    }
+    width: 90%;
   }
 </style>

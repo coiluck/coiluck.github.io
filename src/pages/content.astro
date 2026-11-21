@@ -1,9 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Topbar from '../components/Topbar.astro';
 import Footer from '../components/Footer.astro';
 import BlogLine from '../components/BlogLine.astro';
 import Tags from '../components/Tags.astro';
+import LeftNav from '../components/LeftNav.astro';
 import { Image } from 'astro:assets';
 import createImage from '../assets/images/create.avif';
 
@@ -22,9 +22,10 @@ for (const create of sortedCreates) {
   groups.set(year, [...(groups.get(year) ?? []), create]);
 }
 const createsByYear = [...groups];
+const yearLinks = createsByYear.map(([year]) => ({ href: `#${year}`, text: String(year) }));
 ---
 <Layout pageTitle="Content" ogDescription="制作物の一覧">
-  <Topbar />
+  <LeftNav slot="left" items={yearLinks} label="年" />
 
   <div class="image-container">
     <Image src={createImage} alt="" />
@@ -38,7 +39,7 @@ const createsByYear = [...groups];
       </header>
 
       {createsByYear.map(([year, creates]) => (
-        <section>
+        <section id={String(year)}>
           <div class="year-label">
             <h2 class="year-number">{year}</h2>
             <div class="year-line">
@@ -114,13 +115,8 @@ const createsByYear = [...groups];
       }
     }
     .creates-inner {
-      width: 70%;
+      width: 90%;
       margin: 0 auto;
-    }
-    @media (max-width: 768px) {
-      .creates-inner {
-        width: 90%;
-      }
     }
 
     .creates-title {
