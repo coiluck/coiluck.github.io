@@ -1,33 +1,234 @@
 ---
-// stevenjoezhang/live2d-widget
-// 表情を出すためindex2.jsをパッチ
+// Live2D（雪熊少女）。Layout の left の下に置き、transition:persist でページをまたいで持ち越す。
+// 映し方は ./live2d/framing.ts、ランタイムまわりは ./live2d/runtime.ts、演出は ./live2d/effects.ts。
+import { OVERDRAW, HEAD_RIGHT, FACE_Y } from './live2d/framing';
+
+const percent = (ratio: number) => `${(ratio * 100).toFixed(2)}%`;
+const vars = [
+  `--overdraw: ${OVERDRAW}`,
+  `--tail-x: ${percent(HEAD_RIGHT)}`,
+  `--face-y: ${percent(FACE_Y)}`,
+].join('; ');
 ---
-<link rel="stylesheet" href="/live2d/widget/waifu.css" />
-<script is:inline>
-  // 初期状態では出現させない。フッターの「萌え萌え召喚！」から呼ばれる。
-  // ページ遷移では消える（永続化はしない）。
-  window.summonLive2D = function () {
-    // 既にロード済み（quitで隠れている等）なら再表示するだけ
-    const el = document.getElementById('waifu');
-    if (el) {
-      el.classList.remove('waifu-hidden');
-      requestAnimationFrame(() => el.classList.add('waifu-active'));
-      return;
+<div class="live2d" transition:persist="live2d" style={vars} aria-hidden="true">
+  <div class="live2d-stage" id="live2d-stage">
+    <div class="live2d-actor is-pre" id="live2d-actor">
+      <canvas id="live2d" width="800" height="800"></canvas>
+    </div>
+    <div class="live2d-tap" id="live2d-tap"></div>
+  </div>
+  {/* stage の overflow: hidden で切られないよう、stage の外に置く */}
+  <div class="live2d-bubble" id="live2d-bubble">
+    <span class="live2d-bubble-box"><span id="live2d-bubble-text"></span></span>
+    <span class="live2d-bubble-tail"></span>
+  </div>
+</div>
+
+<style>
+  .live2d {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+  }
+
+  /* ---------- モデル ---------- */
+  .live2d-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 7;
+    overflow: hidden;
+  }
+  /* canvas は stage の上下に --overdraw ずつはみ出させる（理由は framing.ts の OVERDRAW） */
+  .live2d-actor {
+    position: absolute;
+    inset: calc(var(--overdraw) * -100%) 0;
+    transform-origin: 50% 100%;
+  }
+  .live2d-actor.is-pre {
+    transform: translateY(102%);
+  }
+  #live2d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: filter .4s;
+  }
+  :global([data-theme="dark"]) #live2d {
+    filter: brightness(.86) saturate(.92);
+  }
+  .live2d-tap {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ---------- 吹き出し ---------- */
+  /* 顔の右から、left の外（本文側）へはみ出して出す。
+     しっぽの先を顔の右（--tail-x, --face-y）に固定し、縦は真ん中をそろえるので行数でずれない */
+  .live2d-bubble {
+    position: absolute;
+    left: calc(var(--tail-x) + 10px);
+    top: var(--face-y);
+    z-index: 1;
+    translate: 0 -50%;
+    filter: drop-shadow(0 2px 6px rgb(from var(--accent) r g b / .25));
+    opacity: 0;
+    scale: .85;
+    transform-origin: 0 50%;
+    transition: opacity .25s, scale .35s cubic-bezier(.3, 1.6, .5, 1);
+    pointer-events: none;
+  }
+  .live2d-bubble.is-shown {
+    opacity: 1;
+    scale: 1;
+  }
+  /* 角を斜めに切った箱。clip-path は border を切ってしまうので、文字色の面の上に 1px 内側で背景色の面を重ねて線にする */
+  .live2d-bubble-box {
+    position: relative;
+    display: block;
+    width: max-content;
+    max-width: 230px;
+    padding: .45rem .85rem .5rem;
+    color: var(--text);
+    background: var(--text);
+    font-size: .8rem;
+    line-height: 1.5;
+    text-wrap: balance;
+    word-break: auto-phrase;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  }
+  .live2d-bubble-box::before {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    background: var(--bg);
+    clip-path: polygon(9.6px 0, 100% 0, 100% calc(100% - 9.6px), calc(100% - 9.6px) 100%, 0 100%, 0 9.6px);
+  }
+  .live2d-bubble-box > span {
+    position: relative;
+  }
+  /* しっぽ（左向き）。箱と同じく2枚重ねで線にする */
+  .live2d-bubble-tail {
+    position: absolute;
+    right: calc(100% - 1px);
+    top: 50%;
+    width: 11px;
+    height: 12px;
+    translate: 0 -50%;
+    background: var(--text);
+    clip-path: polygon(100% 0, 100% 100%, 0 40%);
+  }
+  .live2d-bubble-tail::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 1.5px;
+    width: 8.5px;
+    height: 9px;
+    background: var(--bg);
+    clip-path: polygon(100% 0, 100% 100%, 0 40%);
+  }
+
+  /* ---------- タップの ♡ と うとうとの z（スクリプトで足す要素なので :global） ---------- */
+  .live2d-stage :global(.live2d-fx) {
+    position: absolute;
+    z-index: 5;
+    color: var(--accent);
+    font-size: 18px;
+    pointer-events: none;
+    animation: live2d-pop 1s ease-out forwards;
+  }
+  @keyframes live2d-pop {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); }
+  }
+  .live2d-stage :global(.live2d-zzz) {
+    position: absolute;
+    z-index: 4;
+    color: var(--fg-4);
+    font-weight: var(--fw-bold);
+    pointer-events: none;
+    animation: live2d-zzz 1.8s ease-out forwards;
+  }
+  @keyframes live2d-zzz {
+    0% { opacity: 0; transform: translate(0, 0) scale(.6) rotate(-10deg); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translate(26px, -46px) scale(1.15) rotate(12deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live2d-stage :global(.live2d-fx),
+    .live2d-stage :global(.live2d-zzz) {
+      animation: none;
+      opacity: 0;
     }
-    if (window.__live2dLoading) return; // ロード中の二重起動を防ぐ
-    window.__live2dLoading = true;
-    // 過去のquit痕跡を消してモデルを表示
-    localStorage.removeItem('waifu-disabled');
-    localStorage.removeItem('waifu-display');
-    import('/live2d/widget/waifu-tips.js').then(() => {
-      initWidget({
-        waifuPath: '/live2d/waifu-tips.json',
-        tools: ['quit'],
-        showToggleAfterQuit: false, // quit後のフローティングボタンは出さない
-        cubism5Path: 'https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js',
-        logLevel: 'warn',
-        drag: false,
-      });
+  }
+</style>
+
+<script>
+  import { startRuntime } from './live2d/runtime';
+  import { MOTIONS, TAP_REACTIONS, findMotion, type MotionKey } from './live2d/motions';
+  import { createCues, burst, jumpIn } from './live2d/effects';
+
+  // 演出のモーションは、ランタイムが自分で流す Idle より優先する
+  const PRIORITY_FORCE = 3;
+
+  type Elements = Record<'stage' | 'actor' | 'tap' | 'bubble' | 'bubbleText', HTMLElement>;
+
+  function getElements(): Elements | undefined {
+    const byId = (id: string) => document.getElementById(id);
+    const stage = byId('live2d-stage');
+    const actor = byId('live2d-actor');
+    const tap = byId('live2d-tap');
+    const bubble = byId('live2d-bubble');
+    const bubbleText = byId('live2d-bubble-text');
+    if (!stage || !actor || !tap || !bubble || !bubbleText) return undefined;
+    return { stage, actor, tap, bubble, bubbleText };
+  }
+
+  async function boot(els: Elements) {
+    const model = await startRuntime(els.stage);
+
+    // モーションの開始を拾ってセリフを出す
+    const cue = createCues(els.stage, els.bubble, els.bubbleText);
+    const origStart = model.startMotion.bind(model);
+    model.startMotion = (group, no, priority, ...rest) => {
+      const handle = origStart(group, no, priority, ...rest);
+      const m = handle !== -1 ? findMotion(group, no) : undefined;
+      if (m) cue(m);
+      return handle;
+    };
+    const play = (key: MotionKey) => {
+      const m = MOTIONS[key];
+      model.startMotion(m.group, m.no, PRIORITY_FORCE);
+    };
+
+    let entering = true;
+    jumpIn(els.actor).then(() => { entering = false; });
+    play('enter');
+
+    // タップ：リアクションを交互に出す
+    let tapCount = 0;
+    els.tap.addEventListener('pointerdown', (ev) => {
+      if (entering) return;
+      burst(els.stage, ev);
+      play(TAP_REACTIONS[tapCount++ % TAP_REACTIONS.length]);
     });
+  }
+
+  // PC 幅のときだけ読み込む（途中で PC 幅になったらそこで読み込む）
+  const pc = matchMedia('(min-width: 769px)');
+  let booted = false;
+  const startIfPc = () => {
+    if (booted || !pc.matches) return;
+    const els = getElements();
+    if (!els) return;
+    booted = true;
+    boot(els).catch((e) => console.error('failed to start Live2D:', e));
   };
+  startIfPc();
+  pc.addEventListener('change', startIfPc);
 </script>

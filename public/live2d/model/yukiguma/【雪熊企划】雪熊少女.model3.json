@@ -1,0 +1,71 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "【雪熊企划】雪熊少女.moc3",
+		"Textures": [
+			"【雪熊企划】雪熊少女.4096/texture_00.png",
+			"【雪熊企划】雪熊少女.4096/texture_01.png"
+		],
+		"Physics": "【雪熊企划】雪熊少女.physics3.json",
+		"DisplayInfo": "【雪熊企划】雪熊少女.cdi3.json",
+		"Expressions": [
+			{
+				"Name": "泪",
+				"File": "6 泪.exp3.json"
+			},
+			{
+				"Name": "害羞",
+				"File": "7 害羞.exp3.json"
+			},
+			{
+				"Name": "爱心眼",
+				"File": "9 爱心眼.exp3.json"
+			},
+			{
+				"Name": "星星眼",
+				"File": "10 星星眼.exp3.json"
+			}
+		],
+		"Motions": {
+			"Idle": [
+				{
+					"File": "motions/idle_hum.motion3.json"
+				},
+				{
+					"File": "motions/idle_look.motion3.json"
+				},
+				{
+					"File": "motions/idle_doze.motion3.json"
+				}
+			],
+			"TapBody": [
+				{
+					"File": "motions/tap_shy.motion3.json"
+				},
+				{
+					"File": "motions/tap_happy.motion3.json"
+				}
+			],
+			"Entrance": [
+				{
+					"File": "motions/entrance.motion3.json"
+				}
+			]
+		}
+	},
+	"Groups": [
+		{
+			"Target": "Parameter",
+			"Name": "EyeBlink",
+			"Ids": [
+				"ParamEyeLOpen",
+				"ParamEyeROpen"
+			]
+		},
+		{
+			"Target": "Parameter",
+			"Name": "LipSync",
+			"Ids": []
+		}
+	]
+}

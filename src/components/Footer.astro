@@ -19,7 +19,6 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
 <div id="others-menu" class="others-menu" role="menu" popover>
   <button type="button" class="others-menu-item" id="contact-menu-item">Contact</button>
   <a href="/" class="others-menu-item">工事予定地</a>
-  <button type="button" class="others-menu-item" id="summon-menu-item">召喚</button>
 </div>
 
 <!-- Contact modal -->
@@ -243,12 +242,6 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
 </style>
 
 <script>
-  declare global {
-    interface Window {
-      summonLive2D?: () => void;
-    }
-  }
-
   import { onEveryPage } from '../utils/onEveryPage';
 
   const MARGIN = 8; // ボタンとメニューの間の余白 (px)
@@ -281,7 +274,6 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
   onEveryPage(() => {
     const menu = document.getElementById('others-menu');
     const contactBtn = document.getElementById('contact-menu-item');
-    const summonBtn = document.getElementById('summon-menu-item');
     const modal = document.getElementById('contact-modal') as HTMLDialogElement | null;
 
     menu?.addEventListener('toggle', (e) => {
@@ -300,11 +292,5 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
         if (e.target === modal) modal.close();
       });
     }
-
-    // Live2Dを出現
-    summonBtn?.addEventListener('click', () => {
-      menu?.hidePopover();
-      window.summonLive2D?.();
-    });
   });
 </script>
