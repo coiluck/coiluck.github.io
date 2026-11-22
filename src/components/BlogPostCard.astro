@@ -110,5 +110,11 @@ const { excerpt } = post;
 
 <script>
   import { observeVisibility } from '../utils/observer';
-  observeVisibility('.blog-post-item', { once: true });
+  import { onEveryPage } from '../utils/onEveryPage';
+
+  let observer: IntersectionObserver | undefined;
+  onEveryPage(() => {
+    observer?.disconnect();
+    observer = observeVisibility('.blog-post-item', { once: true });
+  });
 </script>

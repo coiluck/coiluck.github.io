@@ -89,5 +89,11 @@ const { pcSize, smSize, isNeedMargin, side = 'left' } = Astro.props;
 
 <script>
   import { observeVisibility } from '../utils/observer';
-  observeVisibility('.blog-line', { once: false });
+  import { onEveryPage } from '../utils/onEveryPage';
+
+  let observer: IntersectionObserver | undefined;
+  onEveryPage(() => {
+    observer?.disconnect();
+    observer = observeVisibility('.blog-line', { once: false });
+  });
 </script>

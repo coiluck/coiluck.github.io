@@ -160,18 +160,22 @@ const { copyable = false, ...props } = Astro.props;
 </style>
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>('.code-copy button').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const liveRegion = button.parentElement?.querySelector('[aria-live]');
-      if (!liveRegion || liveRegion.querySelector('.feedback')) return;
+  import { onEveryPage } from '../utils/onEveryPage';
 
-      await navigator.clipboard.writeText(button.dataset.code ?? '');
+  onEveryPage(() => {
+    document.querySelectorAll<HTMLButtonElement>('.code-copy button').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const liveRegion = button.parentElement?.querySelector('[aria-live]');
+        if (!liveRegion || liveRegion.querySelector('.feedback')) return;
 
-      const feedback = document.createElement('div');
-      feedback.classList.add('feedback');
-      feedback.textContent = 'Copied!';
-      feedback.addEventListener('animationend', () => feedback.remove());
-      liveRegion.append(feedback);
+        await navigator.clipboard.writeText(button.dataset.code ?? '');
+
+        const feedback = document.createElement('div');
+        feedback.classList.add('feedback');
+        feedback.textContent = 'Copied!';
+        feedback.addEventListener('animationend', () => feedback.remove());
+        liveRegion.append(feedback);
+      });
     });
   });
 </script>

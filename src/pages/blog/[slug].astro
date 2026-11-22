@@ -202,35 +202,40 @@ const markdown = post.body ?? '';
     }
   </style>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Tooltipの配置
-      const handleTooltipPosition = (el: HTMLElement) => {
-        // リセットしてから本来の位置を測定
-        el.style.left = '50%';
-        el.style.right = '';
-        el.style.transform = 'translateX(-50%)';
+    import { onEveryPage } from '../../utils/onEveryPage';
 
-        const margin = 8; // 画面端から少し空ける
-        const rect = el.getBoundingClientRect();
-        const viewportWidth = document.documentElement.clientWidth;
+    // Tooltipの配置
+    const handleTooltipPosition = (el: HTMLElement) => {
+      // リセットしてから本来の位置を測定
+      el.style.left = '50%';
+      el.style.right = '';
+      el.style.transform = 'translateX(-50%)';
 
-        let shift = 0;
-        if (rect.right > viewportWidth - margin) {
-          shift = (viewportWidth - margin) - rect.right; // 負
-        } else if (rect.left < margin) {
-          shift = margin - rect.left; // 正
-        }
+      const margin = 8; // 画面端から少し空ける
+      const rect = el.getBoundingClientRect();
+      const viewportWidth = document.documentElement.clientWidth;
 
-        if (shift !== 0) {
-          el.style.transform = `translateX(calc(-50% + ${shift}px))`;
-        }
-      };
+      let shift = 0;
+      if (rect.right > viewportWidth - margin) {
+        shift = (viewportWidth - margin) - rect.right; // 負
+      } else if (rect.left < margin) {
+        shift = margin - rect.left; // 正
+      }
 
-      const allTooltip: NodeListOf<HTMLElement> = document.querySelectorAll('sup .footnote-hover-tooltip');
-      const positionAll = () => allTooltip.forEach(handleTooltipPosition);
+      if (shift !== 0) {
+        el.style.transform = `translateX(calc(-50% + ${shift}px))`;
+      }
+    };
 
+    // その時点のページの脚注を対象にする（遷移で DOM が差し替わるため）
+    const positionAll = () => {
+      document.querySelectorAll<HTMLElement>('sup .footnote-hover-tooltip').forEach(handleTooltipPosition);
+    };
+    // window へのリスナーは遷移のたびに増えないよう1回だけ登録する
+    window.addEventListener('resize', positionAll);
+
+    onEveryPage(() => {
       positionAll();
-      window.addEventListener('resize', positionAll);
 
       // copy
       const copyBtn = document.getElementById('copy') as HTMLButtonElement | null;

@@ -249,55 +249,62 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
     }
   }
 
+  import { onEveryPage } from '../utils/onEveryPage';
+
   const MARGIN = 8; // ボタンとメニューの間の余白 (px)
 
-  const btn = document.getElementById('footer-others-btn') as HTMLElement | null;
-  const menu = document.getElementById('others-menu') as HTMLElement | null;
-  const contactBtn = document.getElementById('contact-menu-item') as HTMLElement | null;
-  const summonBtn = document.getElementById('summon-menu-item') as HTMLElement | null;
-  const modal = document.getElementById('contact-modal') as HTMLDialogElement | null;
+  function calcPosition() {
+    const btn = document.getElementById('footer-others-btn');
+    const menu = document.getElementById('others-menu');
+    if (!btn || !menu) return;
+    const btnRect = btn.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
 
-  if (btn && menu) {
-    function calcPosition() {
-      if (!btn || !menu) return;
-      const btnRect = btn.getBoundingClientRect();
-      const menuRect = menu.getBoundingClientRect();
+    // 左右: ボタン中央に合わせ、画面端からはみ出さないようにクランプ
+    const idealLeft = btnRect.left + btnRect.width / 2 - menuRect.width / 2;
+    const clampedLeft = Math.max(8, Math.min(idealLeft, window.innerWidth - menuRect.width - 8));
 
-      // 左右: ボタン中央に合わせ、画面端からはみ出さないようにクランプ
-      const idealLeft = btnRect.left + btnRect.width / 2 - menuRect.width / 2;
-      const clampedLeft = Math.max(8, Math.min(idealLeft, window.innerWidth - menuRect.width - 8));
+    // 上: 常にボタンの上
+    const top = btnRect.top - menuRect.height - MARGIN;
 
-      // 上: 常にボタンの上
-      const top = btnRect.top - menuRect.height - MARGIN;
+    menu.style.left = `${clampedLeft}px`;
+    menu.style.top = `${top}px`;
+  }
 
-      menu.style.left = `${clampedLeft}px`;
-      menu.style.top = `${top}px`;
-    }
+  // window へのリスナーは遷移のたびに増えないよう1回だけ登録する
+  const repositionIfOpen = () => {
+    if (document.getElementById('others-menu')?.matches(':popover-open')) calcPosition();
+  };
+  window.addEventListener('resize', repositionIfOpen);
+  window.addEventListener('scroll', repositionIfOpen);
 
-    menu.addEventListener('toggle', (e) => {
+  onEveryPage(() => {
+    const menu = document.getElementById('others-menu');
+    const contactBtn = document.getElementById('contact-menu-item');
+    const summonBtn = document.getElementById('summon-menu-item');
+    const modal = document.getElementById('contact-modal') as HTMLDialogElement | null;
+
+    menu?.addEventListener('toggle', (e) => {
       if ((e as ToggleEvent).newState === 'open') calcPosition();
     });
 
-    window.addEventListener('resize', () => { if (menu.matches(':popover-open')) calcPosition(); });
-    window.addEventListener('scroll', () => { if (menu.matches(':popover-open')) calcPosition(); });
-  }
+    // Contact
+    if (contactBtn && modal) {
+      contactBtn.addEventListener('click', () => {
+        menu?.hidePopover();
+        modal.showModal();
+      });
 
-  // Contact
-  if (contactBtn && modal) {
-    contactBtn.addEventListener('click', () => {
+      // 背景クリックで閉じる
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.close();
+      });
+    }
+
+    // Live2Dを出現
+    summonBtn?.addEventListener('click', () => {
       menu?.hidePopover();
-      modal.showModal();
+      window.summonLive2D?.();
     });
-
-    // 背景クリックで閉じる
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.close();
-    });
-  }
-
-  // Live2Dを出現
-  summonBtn?.addEventListener('click', () => {
-    menu?.hidePopover();
-    window.summonLive2D?.();
   });
 </script>

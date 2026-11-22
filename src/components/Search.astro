@@ -8,96 +8,105 @@ import "@pagefind/default-ui/css/ui.css";
 
 <script>
   import { PagefindUI } from "@pagefind/default-ui";
+  import { onEveryPage } from '../utils/onEveryPage';
 
-  new PagefindUI({
-    element: ".search",
-    showSubResults: true,
-    showImages: false,
-    showEmptyFilters: true,
-    filters: {
-      "tag": {
-        label: "Tag"
-      }
-    },
-    filterMode: "all",
-    sort: { date: 'desc' },
-    pageSize: 10,
-    excerptLength: 50,
-    translations: {
-      placeholder: 'ブログ記事を検索...',
-      clear_search: 'クリア',
-      load_more: 'More',
-      search_label: '',
-      zero_results: '「[SEARCH_TERM]」に一致する記事は見つかりませんでした',
-      many_results: '「[SEARCH_TERM]」の検索結果: [COUNT] 件',
-      one_result: '「[SEARCH_TERM]」の検索結果: [COUNT] 件',
-      searching: '「[SEARCH_TERM]」を検索しています...',
-    },
-    debounceTimeoutMs: 400,
-  });
-
-  // フォーカス用
-  const searchLayer = document.querySelector('.search-layer');
-  const searchContainer = document.querySelector('.search');
-
-  if (searchLayer && searchContainer) {
-    const observer = new MutationObserver(() => {
-      const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
-
-      if (searchInput && !searchInput.dataset.listenerAttached) {
-        searchInput.dataset.listenerAttached = 'true';
-
-        // フォーカスしたとき
-        searchInput.addEventListener('focusin', () => {
-          searchLayer.classList.add('focusing');
-          document.body.style.overflow = 'hidden';
-          const targetDOMRect = searchInput.getBoundingClientRect();
-          const targetTop = targetDOMRect.top + window.pageYOffset - 20; // 20pxは上の余白
-          window.scrollTo({
-            top: targetTop,
-            behavior: 'smooth'
-          });
-        });
-
-        searchInput.addEventListener('input', () => {
-          if (searchInput.value === '') {
-            const filterBlock = searchContainer.querySelector('.pagefind-ui__filter-block') as HTMLDetailsElement;
-            if (filterBlock) {
-              filterBlock.open = false;
-            }
-          }
-        });
-      }
-    });
-
-    // 要素を生成するのを監視
-    observer.observe(searchContainer, {
-      childList: true,
-      subtree: true
-    });
-
-    searchLayer.addEventListener('click', () => {
+  // Esc で閉じる。document へのリスナーは遷移のたびに増えないよう1回だけ登録する
+  document.addEventListener('keydown', (e) => {
+    const searchLayer = document.querySelector('.search-layer');
+    const searchContainer = document.querySelector('.search');
+    if (!searchLayer || !searchContainer) return;
+    if (e.key === 'Escape' && searchLayer.classList.contains('focusing')) {
       const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
       if (searchInput) {
-        (searchContainer.querySelector('.pagefind-ui__search-clear') as HTMLButtonElement).click();
+        (searchContainer.querySelector('.pagefind-ui__search-clear') as HTMLButtonElement)?.click();
         searchInput.blur();
       }
-      document.body.style.overflow = '';
       searchLayer.classList.remove('focusing');
+      document.body.style.overflow = '';
+    }
+  });
+
+  onEveryPage(() => {
+    if (!document.querySelector('.search')) return;
+
+    new PagefindUI({
+      element: ".search",
+      showSubResults: true,
+      showImages: false,
+      showEmptyFilters: true,
+      filters: {
+        "tag": {
+          label: "Tag"
+        }
+      },
+      filterMode: "all",
+      sort: { date: 'desc' },
+      pageSize: 10,
+      excerptLength: 50,
+      translations: {
+        placeholder: 'ブログ記事を検索...',
+        clear_search: 'クリア',
+        load_more: 'More',
+        search_label: '',
+        zero_results: '「[SEARCH_TERM]」に一致する記事は見つかりませんでした',
+        many_results: '「[SEARCH_TERM]」の検索結果: [COUNT] 件',
+        one_result: '「[SEARCH_TERM]」の検索結果: [COUNT] 件',
+        searching: '「[SEARCH_TERM]」を検索しています...',
+      },
+      debounceTimeoutMs: 400,
     });
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && searchLayer.classList.contains('focusing')) {
+    // フォーカス用
+    const searchLayer = document.querySelector('.search-layer');
+    const searchContainer = document.querySelector('.search');
+
+    if (searchLayer && searchContainer) {
+      const observer = new MutationObserver(() => {
+        const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
+
+        if (searchInput && !searchInput.dataset.listenerAttached) {
+          searchInput.dataset.listenerAttached = 'true';
+
+          // フォーカスしたとき
+          searchInput.addEventListener('focusin', () => {
+            searchLayer.classList.add('focusing');
+            document.body.style.overflow = 'hidden';
+            const targetDOMRect = searchInput.getBoundingClientRect();
+            const targetTop = targetDOMRect.top + window.pageYOffset - 20; // 20pxは上の余白
+            window.scrollTo({
+              top: targetTop,
+              behavior: 'smooth'
+            });
+          });
+
+          searchInput.addEventListener('input', () => {
+            if (searchInput.value === '') {
+              const filterBlock = searchContainer.querySelector('.pagefind-ui__filter-block') as HTMLDetailsElement;
+              if (filterBlock) {
+                filterBlock.open = false;
+              }
+            }
+          });
+        }
+      });
+
+      // 要素を生成するのを監視
+      observer.observe(searchContainer, {
+        childList: true,
+        subtree: true
+      });
+
+      searchLayer.addEventListener('click', () => {
         const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
         if (searchInput) {
-          (searchContainer.querySelector('.pagefind-ui__search-clear') as HTMLButtonElement)?.click();
+          (searchContainer.querySelector('.pagefind-ui__search-clear') as HTMLButtonElement).click();
           searchInput.blur();
         }
-        searchLayer.classList.remove('focusing');
         document.body.style.overflow = '';
-      }
-    });
-  }
+        searchLayer.classList.remove('focusing');
+      });
+    }
+  });
 </script>
 
 <style is:global>

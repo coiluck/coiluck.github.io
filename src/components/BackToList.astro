@@ -90,10 +90,10 @@ import backIcon from '../assets/images/back.svg';
 </style>
 <script>
   import { isPaginatedPath } from '../utils/paths';
+  import { onEveryPage } from '../utils/onEveryPage';
 
-  document.addEventListener('DOMContentLoaded', () => {
-    // 一覧に戻るボタンの挙動（脚注で履歴が詰まれるので）
-    const referrer = document.referrer;
+  onEveryPage(() => {
+    const referrer = window.previousPageUrl ?? document.referrer;
     if (referrer) {
       const path = new URL(referrer).pathname;
       if (isPaginatedPath(path, 'blog') || isPaginatedPath(path, 'tag')) {

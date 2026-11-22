@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import Topbar from '../components/Topbar.astro';
 import '@fontsource/kiwi-maru/300.css';
 import '@fontsource/kiwi-maru/500.css';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const { pageTitle, ogDescription, isBlog, noindex } = Astro.props;
+const hasLeft = Astro.slots.has('left');
 const OGImage = new URL("/images/ogp.png", Astro.site).toString();
 const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
 ---
@@ -37,6 +39,7 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
     <meta property="og:site_name" content={siteTitle} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={pageTitle ?? siteTitle} />
+    <ClientRouter />
 
     <style>
       :root {
@@ -104,11 +107,35 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
         position: sticky;
         top: 0;
         align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: var(--padding);
         height: 100dvh;
         padding: var(--padding);
         padding-top: calc(6rem + var(--padding)); /* 6rem は top-bar の分 */
         background-color: rgb(from var(--bg-mild) r g b / 0.5);
+      }
+      .left-top {
+        flex: 1;
+        min-height: 0;
         overflow: auto;
+      }
+
+      /* Live2D の置き場所。ページをまたいで transition:persist で持ち越す */
+      .live2d {
+        flex-shrink: 0;
+        width: 100%;
+        height: 350px;
+        background-color: rgb(from var(--accent) r g b / 0.3); /* 仮 */
+      }
+      /* left がないページ（top）では左下に置く */
+      .live2d-dock {
+        position: fixed;
+        left: 1rem;
+        bottom: 1rem;
+        z-index: 10;
+        width: 250px;
+        pointer-events: none;
       }
       @supports (animation-timeline: scroll()) {
         .left {
@@ -125,7 +152,7 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
         .content:has(> .left) {
           display: block;
         }
-        .left {
+        .left, .live2d-dock {
           display: none;
         }
       }
@@ -194,80 +221,62 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
         }
       };
       setTheme();
-
-      // コナミの隠しカラー
-      const konamiPalette = {
-        '--accent': '#4d82f5',
-        '--bg': '#ffb868',
-        '--text': '#2a1215',
-        '--bg-mild': '#ff8802',
-        '--link': '#0066cc',
-        '--marker': '#94b4f9',
-      };
-      window.applyKonamiColors = () => {
-        const root = document.documentElement;
-        for (const name in konamiPalette) root.style.setProperty(name, konamiPalette[name]);
-      };
-      window.clearKonamiColors = () => {
-        const root = document.documentElement;
-        for (const name in konamiPalette) root.style.removeProperty(name);
-        sessionStorage.removeItem('konami');
-      };
-      // ページをまたいでも残す
-      if (sessionStorage.getItem('konami') === 'on') {
-        window.applyKonamiColors();
-      }
+      // ページ遷移で <html> の属性が新しいページのものに置き換わるので、data-theme を付け直す
+      document.addEventListener('astro:after-swap', setTheme);
     </script>
 
     <Topbar />
 
     <div class="content">
-      {Astro.slots.has('left') &&
+      {hasLeft ? (
         <aside class="left">
-          <slot name="left" />
+          <div class="left-top">
+            <slot name="left" />
+          </div>
+          <div class="live2d" transition:persist="live2d"></div>
         </aside>
-      }
+      ) : (
+        <div class="live2d-dock">
+          <div class="live2d" transition:persist="live2d"></div>
+        </div>
+      )}
       <div class="main">
         <slot />
       </div>
     </div>
 
     <script is:inline>
-      window.onload = () => {
+      window.addEventListener('load', () => {
         document.body.classList.remove('loading');
-      };
+      });
+      // 遷移後の body は loading が付いたまま来るので外す
+      document.addEventListener('astro:after-swap', () => {
+        document.body.classList.remove('loading');
+      });
     </script>
 
-    <script is:inline>
-      (() => {
-        const sequence = [
-          'ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown',
-          'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight',
-          'b', 'a'
-        ];
-        let position = 0;
+    <script>
+      import { onEveryPage } from '../utils/onEveryPage';
 
-        document.addEventListener('keydown', (e) => {
-          const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-          if (key === sequence[position]) {
-            position++;
-            if (position === sequence.length) {
-              // 全部あった
-              position = 0;
-              document.dispatchEvent(new CustomEvent('konami'));
-            }
-          } else {
-            // やり直し
-            position = 0;
-          }
-        });
-      })();
+      declare global {
+        interface Window {
+          previousPageUrl?: string;
+        }
+      }
 
-      document.addEventListener('konami', () => {
-        // カラーチェンジ ＋ ページをまたいでも残すよう保存
-        window.applyKonamiColors();
-        sessionStorage.setItem('konami', 'on');
-      })
+      // ClientRouter の遷移では document.referrer が更新されないので、遷移元を覚えておく
+      document.addEventListener('astro:before-swap', (e) => {
+        window.previousPageUrl = e.from.href;
+      });
+
+      // persist の確認用（仮）。持ち越されていれば、最初に表示した時刻のまま変わらない
+      onEveryPage(() => {
+        const el = document.querySelector<HTMLElement>('.live2d');
+        if (el && !el.dataset.since) {
+          el.dataset.since = new Date().toLocaleTimeString();
+          el.textContent = `persist since ${el.dataset.since}`;
+        }
+      });
     </script>
   </body>
 </html>

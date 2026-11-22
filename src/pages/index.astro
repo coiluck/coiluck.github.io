@@ -310,8 +310,13 @@ const navLinks = [
   </style>
 
   <script>
+    import { onEveryPage } from '../utils/onEveryPage';
+
     // access counter
-    (async () => {
+    async function countAccess() {
+      // ほかのページへの遷移でも呼ばれるので、top 以外では数えない
+      if (!document.getElementById('counter')) return;
+
       const projectId = import.meta.env.PUBLIC_FIREBASE_PROJECT_ID;
       const apiKey = import.meta.env.PUBLIC_FIREBASE_API_KEY;
       const base = `projects/${projectId}/databases/(default)/documents`;
@@ -358,17 +363,20 @@ const navLinks = [
           counter.classList.remove('loading')
         }
       }
-    })();
+    }
 
     // banner
-    const container = document.getElementById('top-banner-content');
+    let ro: ResizeObserver | undefined;
+    function layoutBanners() {
+      ro?.disconnect();
+      const container = document.getElementById('top-banner-content');
+      if (!container) return;
 
-    if (container) {
       const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const GAP = 1 * rootFontSize;
       const ITEM = 175;
 
-      const ro = new ResizeObserver(entries => {
+      ro = new ResizeObserver(entries => {
         const width = entries[0].contentRect.width;
         const cols = Math.max(1, Math.floor((width + GAP) / (ITEM + GAP)));
 
@@ -389,5 +397,10 @@ const navLinks = [
 
       ro.observe(container);
     }
+
+    onEveryPage(() => {
+      countAccess();
+      layoutBanners();
+    });
   </script>
 </Layout>
