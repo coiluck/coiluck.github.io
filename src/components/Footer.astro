@@ -13,7 +13,7 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
     <span> / </span>
     <button type="button" class="footer-others footer-item" id="footer-others-btn" popovertarget="others-menu">Others</button>
   </div>
-  <div>Powered by Astro</div>
+  <span>Powered by Astro</span>
 </div>
 
 <div id="others-menu" class="others-menu" role="menu" popover>
@@ -38,15 +38,18 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
 
 <style>
   .footer-container {
-    position: relative;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    padding: 1rem;
-    background-color: rgb(from var(--bg-mild) r g b / 0.5);
-    border-radius: 50% 50% 10% 10% / 30px 30px 0 0;
-    text-align: center;
-    font-size: .8em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    width: 90%;
+    margin: 0 auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--fg-2);
+  }
+  .footer-container > span {
+    font-size: .8rem;
+    color: var(--fg-4);
   }
   .footer-container .footer-item {
     position: relative;
@@ -56,7 +59,7 @@ const MY_MAIL = 'hi' + '@' + MY_DOMAIN;
     cursor: pointer;
     background: none;
     border: none;
-    font: inherit;
+    font-size: .8rem;
   }
   .footer-container .footer-item::before {
     content: '#';

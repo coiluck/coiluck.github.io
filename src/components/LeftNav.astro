@@ -1,5 +1,4 @@
 ---
-// Layout の left スロットに入れる縦並びのリンク一覧
 interface Props {
   items: { href: string; text: string; depth?: number }[];
   label: string;
@@ -7,31 +6,100 @@ interface Props {
 const { items, label } = Astro.props;
 ---
 <nav class="left-nav" aria-label={label}>
+  <div class="head" aria-hidden="true">
+    <span class="label">{label}</span>
+    <span class="line"><span class="slashes"><i></i><i></i><i></i></span></span>
+  </div>
   <ul>
     {items.map(({ href, text, depth = 1 }) => (
-      <li style={`--depth: ${depth - 1}`}><a href={href}>{text}</a></li>
+      <li class:list={{ sub: depth > 1 }} style={`--depth: ${depth - 1}`}>
+        <a href={href}>{text}</a>
+      </li>
     ))}
   </ul>
 </nav>
 
 <style>
-  .left-nav ul {
+  .left-nav {
+    overflow: hidden;
+  }
+  .head {
     display: flex;
-    flex-direction: column;
-    gap: .4rem;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: .7rem;
+  }
+  .label {
+    flex-shrink: 0;
+    font-size: .85rem;
+    letter-spacing: .08em;
+  }
+  .line {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 1;
+  }
+  .line::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: var(--fg-4);
+  }
+  .slashes {
+    display: flex;
+    gap: 3px;
+  }
+  .slashes i {
+    width: 2px;
+    height: .9rem;
+    background-color: var(--accent);
+    transform: skewX(-25deg);
+  }
+  .slashes i:nth-child(2) {
+    opacity: .6;
+  }
+  .slashes i:nth-child(3) {
+    opacity: .3;
+  }
+
+  ul {
+    display: grid;
+    gap: .3rem;
     list-style: none;
   }
-  .left-nav li {
-    padding-left: calc(var(--depth) * 1rem);
+  li {
+    margin-left: calc(var(--depth) * .9rem);
   }
-  .left-nav a {
+  a {
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding-left: .9rem;
     color: var(--text);
-    font-size: .9rem;
+    font-size: .88rem;
+    line-height: 1.5;
     text-decoration: none;
+    transition: color .3s, translate .3s;
+  }
+  a::before {
+    content: '#';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+  .sub a {
+    padding-left: .8rem;
+    color: var(--fg-4);
+    font-size: .82rem;
+  }
+  .sub a::before {
+    content: '-';
   }
   @media (hover: hover) {
-    .left-nav a:hover {
-      text-decoration: underline;
+    a:hover {
+      color: var(--accent);
+      translate: 3px 0;
     }
   }
 </style>
