@@ -29,10 +29,10 @@ const posts = defineCollection({
   }),
 });
 
-const creates = defineCollection({
+const works = defineCollection({
   loader: glob({
     pattern: "**/*.{yaml,yml}",
-    base: "./src/content/creates"
+    base: "./src/content/works"
   }),
   schema: z.object({
     title: z.string(),
@@ -56,4 +56,4 @@ const links = defineCollection({
   })),
 });
 
-export const collections = { posts, creates, links };
+export const collections = { posts, works, links };

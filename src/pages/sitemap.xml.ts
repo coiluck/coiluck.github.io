@@ -20,7 +20,7 @@ export async function GET(context: APIContext) {
   const paths = [
     '/',
     '/about/',
-    '/content/',
+    '/works/',
     ...getPageNumbers(publicPosts).map((page) => blogPath(page)),
     ...tags.flatMap((tag) => getPageNumbers(getPostsByTag(publicPosts, tag)).map((page) => tagPath(tag, page))),
     ...publicPosts.map((post) => postPath(getPostMetadata(post).slug)),

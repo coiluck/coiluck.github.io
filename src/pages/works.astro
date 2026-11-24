@@ -5,40 +5,40 @@ import BlogLine from '../components/BlogLine.astro';
 import Tags from '../components/Tags.astro';
 import LeftNav from '../components/LeftNav.astro';
 import { Image } from 'astro:assets';
-import createImage from '../assets/images/create.avif';
+import worksImage from '../assets/images/works.avif';
 
 import { getCollection } from 'astro:content';
-const allCreates = await getCollection('creates');
+const allWorks = await getCollection('works');
 
-const sortedCreates = allCreates.sort((a, b) => {
+const sortedWorks = allWorks.sort((a, b) => {
   const dateA = a.data.published_date.getTime();
   const dateB = b.data.published_date.getTime();
   return dateB - dateA;
 });
 
-const groups = new Map<number, typeof sortedCreates>();
-for (const create of sortedCreates) {
-  const year = create.data.published_date.getUTCFullYear();
-  groups.set(year, [...(groups.get(year) ?? []), create]);
+const groups = new Map<number, typeof sortedWorks>();
+for (const work of sortedWorks) {
+  const year = work.data.published_date.getUTCFullYear();
+  groups.set(year, [...(groups.get(year) ?? []), work]);
 }
-const createsByYear = [...groups];
-const yearLinks = createsByYear.map(([year]) => ({ href: `#${year}`, text: String(year) }));
+const worksByYear = [...groups];
+const yearLinks = worksByYear.map(([year]) => ({ href: `#${year}`, text: String(year) }));
 ---
-<Layout pageTitle="Content" ogDescription="制作物の一覧">
+<Layout pageTitle="Works" ogDescription="作ったものの一覧">
   <LeftNav slot="left" items={yearLinks} label="年" />
 
   <div class="image-container">
-    <Image src={createImage} alt="" />
+    <Image src={worksImage} alt="" />
   </div>
 
-  <main class="content">
-    <div class="creates-inner">
-      <header class="creates-header">
-        <h1 class="creates-title">制作物</h1>
-        <p class="creates-sub">つくったものなど</p>
+  <main class="works">
+    <div class="works-inner">
+      <header class="works-header">
+        <h1 class="works-title">Works</h1>
+        <p class="works-sub">つくったものなど</p>
       </header>
 
-      {createsByYear.map(([year, creates]) => (
+      {worksByYear.map(([year, works]) => (
         <section id={String(year)}>
           <div class="year-label">
             <h2 class="year-number">{year}</h2>
@@ -47,21 +47,21 @@ const yearLinks = createsByYear.map(([year]) => ({ href: `#${year}`, text: Strin
             </div>
           </div>
           <ol class="timeline">
-            {creates.map((create) => (
+            {works.map((work) => (
               <li>
-                <a class="timeline-item marker-trigger" href={create.data.url} target="_blank" rel="noopener noreferrer">
+                <a class="timeline-item marker-trigger" href={work.data.url} target="_blank" rel="noopener noreferrer">
                   <time class="timeline-date">
-                    {(create.data.published_date).toLocaleDateString('en-US', {
+                    {(work.data.published_date).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       timeZone: 'UTC'
                     })}
                   </time>
-                  <span class="timeline-title marker">{create.data.title}</span>
-                  {create.data.tags.length > 0 && (
-                    <Tags tagsArr={create.data.tags} isLink={false} class="timeline-tags" />
+                  <span class="timeline-title marker">{work.data.title}</span>
+                  {work.data.tags.length > 0 && (
+                    <Tags tagsArr={work.data.tags} isLink={false} class="timeline-tags" />
                   )}
-                  <span class="timeline-description">{create.data.description}</span>
+                  <span class="timeline-description">{work.data.description}</span>
                 </a>
               </li>
             ))}
@@ -100,7 +100,7 @@ const yearLinks = createsByYear.map(([year]) => ({ href: `#${year}`, text: Strin
       to { opacity: 1; }
     }
 
-    .content {
+    .works {
       display: flex;
       flex-direction: column;
       gap: 3rem;
@@ -110,21 +110,21 @@ const yearLinks = createsByYear.map(([year]) => ({ href: `#${year}`, text: Strin
       z-index: 2;
     }
     @media (max-width: 768px) {
-      .content {
+      .works {
         padding-top: 6rem;
       }
     }
-    .creates-inner {
+    .works-inner {
       width: 90%;
       margin: 0 auto;
     }
 
-    .creates-title {
+    .works-title {
       margin: .3rem 0 .2rem;
       font-size: 1.5rem;
       line-height: 1.4;
     }
-    .creates-sub {
+    .works-sub {
       font-size: .9rem;
       color: var(--fg-4);
     }
