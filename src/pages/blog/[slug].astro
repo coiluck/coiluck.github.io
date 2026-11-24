@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { getSortedPosts } from '../../utils/getPosts';
 import getPostMetadata from '../../utils/postMetadata';
 import { generateExcerpt } from '../../utils/generateExcerpt';
+import { postTransitionName, postTagTransitionName, postMorphStyle } from '../../utils/transitionName';
 import Layout from '../../layouts/Layout.astro';
 import BlogLine from '../../components/BlogLine.astro';
 import Tags from '../../components/Tags.astro';
@@ -33,7 +34,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const isUnlisted = post.data.status === 'unlisted';
 
-const {title, date, tags } = getPostMetadata(post);
+const { slug, title, date, tags } = getPostMetadata(post);
 
 const { Content, headings: allHeadings } = await render(post);
 const headings = allHeadings.filter((h) => h.slug !== 'footnote-label');
@@ -60,10 +61,10 @@ const markdown = post.body ?? '';
     data-pagefind-sort={isUnlisted ? undefined : `date:${date}`}
   >
     <header class="post-head">
-      <FormattedDate date={date} />
-      <h1 class="post-title">{title}</h1>
+      <FormattedDate date={date} transitionName={postTransitionName('date', slug)} />
+      <h1 class="post-title" style={postMorphStyle(postTransitionName('title', slug))}>{title}</h1>
       <div class="post-sub">
-        <Tags tagsArr={tags} isLink={true} class="post-tags" />
+        <Tags tagsArr={tags} isLink={true} class="post-tags" transitionName={(tag) => postTagTransitionName(tag, slug)} />
         <button id="copy" class="copy-md" data-markdown={markdown} title="Copy as Markdown">
           <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="9" y="9" width="13" height="13" rx="2" />

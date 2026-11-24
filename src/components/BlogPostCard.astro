@@ -13,7 +13,7 @@ const { post } = Astro.props;
 const { slug, title, tags, date } = getPostMetadata(post);
 const { excerpt } = post;
 ---
-<article class="blog-post-item marker-trigger">
+<article class="blog-post-item marker-trigger" data-slug={slug}>
   <div class="meta">
     <FormattedDate date={date} />
     {tags.length > 0 && (
@@ -111,10 +111,25 @@ const { excerpt } = post;
 <script>
   import { observeVisibility } from '../utils/observer';
   import { onEveryPage } from '../utils/onEveryPage';
+  import { postTransitionName, postTagTransitionName, applyPostMorph } from '../utils/transitionName';
 
   let observer: IntersectionObserver | undefined;
   onEveryPage(() => {
     observer?.disconnect();
     observer = observeVisibility('.blog-post-item', { once: true });
+  });
+
+  // 一覧は opacity: 0 から始まるので一覧から記事への方向だけ
+  document.addEventListener('click', (e) => {
+    const card = (e.target as Element).closest<HTMLElement>('.blog-post-item');
+    const slug = card?.dataset.slug;
+    if (!card || !slug || !(e.target as Element).closest('.title-link')) return;
+    const date = card.querySelector<HTMLElement>('.date');
+    const title = card.querySelector<HTMLElement>('h3');
+    if (date) applyPostMorph(date, postTransitionName('date', slug));
+    if (title) applyPostMorph(title, postTransitionName('title', slug));
+    card.querySelectorAll<HTMLElement>('.tag').forEach((tag) => {
+      applyPostMorph(tag, postTagTransitionName(tag.textContent?.trim() ?? '', slug));
+    });
   });
 </script>

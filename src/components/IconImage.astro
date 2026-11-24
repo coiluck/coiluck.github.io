@@ -11,8 +11,7 @@ const { imageSrc, hoverImageSrc, size = 320 } = Astro.props;
 // SVGのviewBoxは0〜100で固定。表示サイズだけ可変にする
 const uid = Math.random().toString(36).slice(2, 9); // 複数配置時のID衝突回避
 ---
-
-<div class="character-frame" style={`--frame-size: ${size}px;`}>
+<div class="character-frame" style={`--frame-size: ${size}px;`} transition:name="site-icon">
   <svg
     viewBox="0 0 100 100"
     xmlns="http://www.w3.org/2000/svg"

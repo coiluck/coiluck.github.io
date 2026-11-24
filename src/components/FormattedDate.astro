@@ -1,9 +1,12 @@
 ---
+import { postMorphStyle } from '../utils/transitionName';
+
 interface Props {
   date: string;
+  transitionName?: string;
 }
 
-const { date } = Astro.props;
+const { date, transitionName } = Astro.props;
 
 const display = new Date(date).toLocaleDateString('en-US', {
   month: 'short',
@@ -12,7 +15,13 @@ const display = new Date(date).toLocaleDateString('en-US', {
   timeZone: 'UTC'
 })
 ---
-<time class="date" datetime={date}>{display}</time>
+<time
+  class="date"
+  datetime={date}
+  style={transitionName ? postMorphStyle(transitionName) : undefined}
+>
+  {display}
+</time>
 
 <style>
   .date {

@@ -1,18 +1,20 @@
 ---
 import { tagPath } from '../utils/paths';
+import { postMorphStyle } from '../utils/transitionName';
 
 interface Props {
   tagsArr: string[];
   isLink: boolean;
   class?: string;
+  transitionName?: (tag: string) => string; // ページ遷移でつなぐときだけ渡す
 }
 
 // rest は親から font size を受け取るために必要
-const { tagsArr, isLink, class: className, ...rest } = Astro.props;
+const { tagsArr, isLink, class: className, transitionName, ...rest } = Astro.props;
 ---
 <div class:list={['tags', className]} {...rest}>
   {tagsArr.map((tag) => isLink ? (
-    <a class="tag" href={tagPath(tag)}>
+    <a class="tag" href={tagPath(tag)} style={transitionName ? postMorphStyle(transitionName(tag)) : undefined}>
       <span data-pagefind-filter="tag">{tag}</span>
     </a>
   ) : (

@@ -152,6 +152,9 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
       button, input, select, textarea {
         font-weight: inherit;
       }
+      ::view-transition-group(.post-morph) {
+        animation-duration: .4s;
+      }
       h1, h2, h3, h4, h5, h6, strong, b, th {
         font-weight: var(--fw-bold);
       }
