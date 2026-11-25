@@ -1,0 +1,16 @@
+.slashes {
+  display: flex;
+  gap: var(--slash-gap, 4px);
+}
+.slashes i {
+  width: var(--slash-width, 3px);
+  height: var(--slash-height, 1.2rem);
+  background-color: var(--slash-color, var(--accent));
+  transform: skewX(-25deg);
+}
+.slashes i:nth-child(2) {
+  opacity: .6;
+}
+.slashes i:nth-child(3) {
+  opacity: .3;
+}

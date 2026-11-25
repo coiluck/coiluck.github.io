@@ -1,4 +1,6 @@
 ---
+import Slashes from './Slashes.astro';
+
 interface Link {
   title: string
   description: string
@@ -19,7 +21,7 @@ const { links } = Astro.props;
         <span class="link-description">{description}</span>
       </span>
       <span class="link-domain">{new URL(url).hostname}</span>
-      <span class="link-slashes" aria-hidden="true"><i></i><i></i><i></i></span>
+      <Slashes class="link-slashes" />
     </a>
   ))}
 </div>
@@ -87,23 +89,9 @@ const { links } = Astro.props;
   }
 
   .link-slashes {
-    display: flex;
-    gap: 4px;
     grid-column: 2;
     grid-row: 1 / span 2;
     transition: opacity .3s, translate .3s;
-  }
-  .link-slashes i {
-    width: 3px;
-    height: 1.2rem;
-    background-color: var(--accent);
-    transform: skewX(-25deg);
-  }
-  .link-slashes i:nth-child(2) {
-    opacity: .6;
-  }
-  .link-slashes i:nth-child(3) {
-    opacity: .3;
   }
 
   @media (hover: hover) {

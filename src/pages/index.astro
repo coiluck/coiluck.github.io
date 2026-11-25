@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import IconImage from '../components/IconImage.astro';
+import Slashes from '../components/Slashes.astro';
 import Footer from '../components/Footer.astro'
 
 interface Link {
@@ -56,7 +57,7 @@ const navLinks = [
                   <p>{item.title}</p>
                   <span>{item.description}</span>
                 </div>
-                <span class="top-link-slashes" aria-hidden="true"><i></i><i></i><i></i></span>
+                <Slashes class="top-link-slashes" />
               </a>
             ))}
           </div>
@@ -195,21 +196,7 @@ const navLinks = [
     }
 
     .top-link-slashes {
-      display: flex;
-      gap: 4px;
       transition: opacity .3s, translate .3s;
-    }
-    .top-link-slashes i {
-      width: 3px;
-      height: 1.2rem;
-      background-color: var(--accent);
-      transform: skewX(-25deg);
-    }
-    .top-link-slashes i:nth-child(2) {
-      opacity: .6;
-    }
-    .top-link-slashes i:nth-child(3) {
-      opacity: .3;
     }
 
     @media (hover: hover) {
