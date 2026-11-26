@@ -11,13 +11,18 @@ satteri の directive 機能で `:::warn` は containerDirective
 （name="warn", children=本文ブロック）として渡ってくる。
 
 ```html
-<aside class="note note--warn"><p>これはwarnです</p></aside>
+<aside class="note note--warn">
+  <span class="slashes" aria-hidden="true"><i></i><i></i><i></i></span>
+  <p>this is the content</p>
+</aside>
 ```
 
-の形で出力。
+の形で出力。スラッシュは Slashes.astro と同じ HTML。
 */
 
 import { defineMdastPlugin } from "satteri";
+
+const SLASHES_HTML = '<span class="slashes" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 const VALID_NOTE_TYPE_ARRAY = ["info", "warn", "alert"] as const;
 type NoteType = (typeof VALID_NOTE_TYPE_ARRAY)[number];
@@ -36,6 +41,7 @@ export default function mdastNote() {
         hName: "aside",
         hProperties: { className: ["note", `note--${node.name}`] },
       });
+      ctx.prependChild(node, { type: "html", value: SLASHES_HTML });
     },
   });
 }

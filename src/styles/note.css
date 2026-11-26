@@ -1,30 +1,23 @@
-/* :::でのお知らせ */
 .prose aside.note {
-  position: relative;
-  width: 100%;
-  padding: 12px;
-  padding-left: 48px;
-  border-radius: 8px;
-  background-color: rgb(from var(--note-color) r g b / 0.5);
+  --slash-color: var(--note-color);
+  --slash-height: 1.1rem;
+  --slash-gap: 3px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .5rem .8rem;
+  padding: .7rem .4rem;
+  border-block: 1px solid var(--note-color);
 }
-.prose aside.note::before {
-  content: '!';
-  position: absolute;
-  left: 12px;
-  top: 12px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 20px;
-  height: 20px;
-  padding: 2px;
-  border-radius: 50%;
-  box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.1);
-  background-color: rgb(from var(--note-color) r g b / 0.7);
+.prose aside.note > * {
+  grid-column: 2;
+}
+.prose aside.note > .slashes {
+  grid-column: 1;
+  padding-top: .1rem;
 }
 
 .prose aside.note.note--info {
-  --note-color: #aeee6f;
+  --note-color: #77ce20;
 }
 .prose aside.note.note--warn {
   --note-color: #ffba70;
