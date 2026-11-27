@@ -6,7 +6,7 @@ import LabelTitle from '../components/LabelTitle.astro';
 import LinkPreviewList from '../components/LinkPreviewList.astro';
 import MusicContainer from '../components/MusicContainer.astro';
 import Code from '../components/Code.astro';
-import LeftNav from '../components/LeftNav.astro';
+import SiteNav from '../components/SiteNav.astro';
 
 import Footer from '../components/Footer.astro'
 
@@ -78,7 +78,7 @@ const toc = [
 ---
 
 <Layout pageTitle="About" ogDescription="自己紹介">
-  <LeftNav slot="left" items={toc} label="目次" />
+  <SiteNav slot="left" current="about" toc={toc} />
 
   <div class="container">
 

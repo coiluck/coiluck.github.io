@@ -3,11 +3,10 @@ import type { GetStaticPathsOptions, Page } from 'astro';
 import { Image } from 'astro:assets';
 import { getSortedPosts, getListedPosts, getAllTags, getPostsByTag, POSTS_PER_PAGE } from '../../../../utils/getPosts';
 import { addExcerpts } from '../../../../utils/generateExcerpt';
-import { blogPath, postPath } from '../../../../utils/paths';
+import { blogPath } from '../../../../utils/paths';
 import type { BlogPostWithExcerpt } from '../../../../utils/type';
-import getPostMetadata from '../../../../utils/postMetadata';
 import Layout from '../../../../layouts/Layout.astro';
-import LeftNav from '../../../../components/LeftNav.astro';
+import SiteNav from '../../../../components/SiteNav.astro';
 import BlogImage from '../../../../components/BlogImage.astro';
 import BlogLine from '../../../../components/BlogLine.astro';
 import Search from '../../../../components/Search.astro';
@@ -41,11 +40,6 @@ interface Props {
 const { page } = Astro.props;
 const { tag } = Astro.params;
 
-const postLinks = page.data.map((post) => {
-  const { slug, title } = getPostMetadata(post);
-  return { href: postPath(slug), text: title };
-});
-
 // OGP用
 const ogDescription = "書く、これしか出来ないから";
 ---
@@ -54,7 +48,7 @@ const ogDescription = "書く、これしか出来ないから";
   ogDescription={ogDescription}
   isBlog
 >
-  <LeftNav slot="left" items={postLinks} label="このページの記事" />
+  <SiteNav slot="left" current="blog" location={`tag: #${tag}`} />
 
   <div class="blog-header">
     <BlogImage />

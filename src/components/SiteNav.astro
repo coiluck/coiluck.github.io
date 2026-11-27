@@ -1,0 +1,158 @@
+---
+import Slashes from './Slashes.astro';
+
+interface Props {
+  current: 'home' | 'about' | 'works' | 'blog';
+  toc?: { href: string; text: string; depth?: number }[];
+  location?: string;
+}
+const { current, toc = [], location } = Astro.props;
+
+const sections = [
+  { key: 'home', name: 'Home', href: '/' },
+  { key: 'about', name: 'About', href: '/about/' },
+  { key: 'works', name: 'Works', href: '/works/' },
+  { key: 'blog', name: 'Blog', href: '/blog/' },
+] as const;
+---
+<nav class="site-nav" aria-label="サイト">
+  <ul class="sections">
+    {sections.map(({ key, name, href }) => {
+      const here = key === current;
+      const open = here && location !== undefined;
+      return (
+        <li class:list={{ 'is-current': here && !open, 'is-open': open }}>
+          <a class="row" href={href} aria-current={here && !open ? 'page' : undefined}>
+            {name}
+            {here && !open && <Slashes class="mark" />}
+          </a>
+          {here && toc.length > 0 && (
+            <ul class="toc">
+              {toc.map(({ href, text, depth = 1 }) => (
+                <li class:list={{ sub: depth > 1 }}><a href={href}>{text}</a></li>
+              ))}
+            </ul>
+          )}
+          {open && <p class="location"><span aria-current="page">{location}</span></p>}
+        </li>
+      );
+    })}
+  </ul>
+</nav>
+
+<style>
+  .sections {
+    display: grid;
+    gap: .1rem;
+    list-style: none;
+  }
+
+  .row {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    padding: .5rem .7rem;
+    color: var(--text);
+    font-size: 1rem;
+    letter-spacing: .04em;
+    text-decoration: none;
+    overflow: hidden;
+  }
+  .row::before {
+    content: '';
+    position: absolute;
+    inset: 0 -1.5rem;
+    z-index: -1;
+    background-color: rgb(from var(--accent) r g b / .2);
+    transform: skewX(-24deg) translateX(-105%);
+    transition: transform .4s;
+  }
+  .is-current > .row::before,
+  .is-open > .row::before {
+    transform: skewX(-24deg) translateX(0);
+  }
+  .is-open > .row::before {
+    background-color: rgb(from var(--accent) r g b / .1);
+  }
+  .is-current > .row,
+  .is-open > .row {
+    font-weight: var(--fw-bold);
+  }
+  .mark {
+    --slash-width: 2px;
+    --slash-height: .9rem;
+    --slash-gap: 3px;
+    margin-left: auto;
+  }
+  @media (hover: hover) {
+    .row:hover::before {
+      transform: skewX(-24deg) translateX(0);
+    }
+  }
+
+  /* 目次 */
+  .toc {
+    display: grid;
+    gap: .2rem;
+    margin: .2rem 0 .7rem 1.8rem;
+    list-style: none;
+  }
+  .toc .sub {
+    margin-left: 1rem;
+  }
+  .toc a {
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding-left: .9rem;
+    color: var(--text);
+    font-size: .84rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: color .3s, translate .3s;
+  }
+  .toc a::before {
+    content: '#';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+  .toc .sub a {
+    color: var(--fg-4);
+    font-size: .8rem;
+  }
+  .toc .sub a::before {
+    content: '-';
+  }
+  @media (hover: hover) {
+    .toc a:hover {
+      color: var(--accent);
+      translate: 3px 0;
+    }
+  }
+
+  /* 一覧 */
+  .location {
+    position: relative;
+    margin: .2rem 0 .6rem 1.1rem;
+    padding-left: 1rem;
+  }
+  .location::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 50%;
+    left: 0;
+    width: .7rem;
+    border-left: 1px solid var(--fg-3);
+    border-bottom: 1px solid var(--fg-3);
+  }
+  .location span {
+    display: inline-block;
+    padding: .05rem .9rem;
+    font-size: .82rem;
+    background-color: rgb(from var(--accent) r g b / .25);
+  }
+</style>

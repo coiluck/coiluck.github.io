@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Footer from '../components/Footer.astro';
 import BlogLine from '../components/BlogLine.astro';
 import Tags from '../components/Tags.astro';
-import LeftNav from '../components/LeftNav.astro';
+import SiteNav from '../components/SiteNav.astro';
 import { Image } from 'astro:assets';
 import worksImage from '../assets/images/works.avif';
 
@@ -22,10 +22,9 @@ for (const work of sortedWorks) {
   groups.set(year, [...(groups.get(year) ?? []), work]);
 }
 const worksByYear = [...groups];
-const yearLinks = worksByYear.map(([year]) => ({ href: `#${year}`, text: String(year) }));
 ---
 <Layout pageTitle="Works" ogDescription="作ったものの一覧">
-  <LeftNav slot="left" items={yearLinks} label="年" />
+  <SiteNav slot="left" current="works" />
 
   <div class="image-container">
     <Image src={worksImage} alt="" />
