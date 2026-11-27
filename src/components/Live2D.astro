@@ -1,10 +1,9 @@
 ---
-// Live2D（雪熊少女）。Layout の left の下に置き、transition:persist でページをまたいで持ち越す。
-// 映し方は ./live2d/framing.ts、ランタイムまわりは ./live2d/runtime.ts、演出は ./live2d/effects.ts。
-import { OVERDRAW, HEAD_RIGHT, FACE_Y } from './live2d/framing';
+import { STAGE_RATIO, OVERDRAW, HEAD_RIGHT, FACE_Y } from './live2d/framing';
 
 const percent = (ratio: number) => `${(ratio * 100).toFixed(2)}%`;
 const vars = [
+  `--stage-ratio: ${STAGE_RATIO}`,
   `--overdraw: ${OVERDRAW}`,
   `--tail-x: ${percent(HEAD_RIGHT)}`,
   `--face-y: ${percent(FACE_Y)}`,
@@ -35,7 +34,7 @@ const vars = [
   .live2d-stage {
     position: relative;
     width: 100%;
-    aspect-ratio: 5 / 7;
+    aspect-ratio: 1 / var(--stage-ratio);
     overflow: hidden;
   }
   /* canvas は stage の上下に --overdraw ずつはみ出させる（理由は framing.ts の OVERDRAW） */

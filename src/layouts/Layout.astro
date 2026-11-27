@@ -119,11 +119,14 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
       .left-top {
         flex: 1;
         min-height: 0;
-        overflow: auto;
+        overflow-y: auto;
+        scrollbar-width: thin;
       }
       @supports (animation-timeline: scroll()) {
         .left {
-          animation: left-shrink-top linear both;
+          animation-name: left-shrink-top;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: scroll(root);
           animation-range: 0px 6rem;
         }
@@ -215,7 +218,6 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
     <Topbar />
 
     <div class="content">
-      {/* left と Live2D は常にセットで出す */}
       <aside class="left">
         <div class="left-top">
           <slot name="left" />
