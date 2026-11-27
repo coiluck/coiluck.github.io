@@ -1,18 +1,18 @@
 ---
 import Slashes from './Slashes.astro';
+import '../styles/toc-list.css';
 
 interface Props {
   items: { href: string; text: string; depth?: number }[];
-  label: string;
 }
-const { items, label } = Astro.props;
+const { items } = Astro.props;
 ---
-<nav class="left-nav" aria-label={label}>
+<nav class="site-toc" aria-label="目次">
   <div class="head" aria-hidden="true">
-    <span class="label">{label}</span>
+    <span class="label">目次</span>
     <span class="line"><Slashes /></span>
   </div>
-  <ul>
+  <ul class="toc-list">
     {items.map(({ href, text, depth = 1 }) => (
       <li class:list={{ sub: depth > 1 }} style={`--depth: ${depth - 1}`}>
         <a href={href}>{text}</a>
@@ -22,7 +22,7 @@ const { items, label } = Astro.props;
 </nav>
 
 <style>
-  .left-nav {
+  .site-toc {
     overflow: hidden;
   }
   .head {
@@ -50,45 +50,5 @@ const { items, label } = Astro.props;
     flex: 1;
     height: 1px;
     background-color: var(--fg-4);
-  }
-
-  ul {
-    display: grid;
-    gap: .3rem;
-    list-style: none;
-  }
-  li {
-    margin-left: calc(var(--depth) * .9rem);
-  }
-  a {
-    position: relative;
-    display: block;
-    width: fit-content;
-    padding-left: .9rem;
-    color: var(--text);
-    font-size: .88rem;
-    line-height: 1.5;
-    text-decoration: none;
-    transition: color .3s, translate .3s;
-  }
-  a::before {
-    content: '#';
-    position: absolute;
-    left: 0;
-    color: var(--accent);
-  }
-  .sub a {
-    padding-left: .8rem;
-    color: var(--fg-4);
-    font-size: .82rem;
-  }
-  .sub a::before {
-    content: '-';
-  }
-  @media (hover: hover) {
-    a:hover {
-      color: var(--accent);
-      translate: 3px 0;
-    }
   }
 </style>

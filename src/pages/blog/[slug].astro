@@ -10,7 +10,7 @@ import Tags from '../../components/Tags.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Footer from '../../components/Footer.astro';
 import BackToList from '../../components/BackToList.astro';
-import LeftNav from '../../components/LeftNav.astro';
+import SiteToc from '../../components/SiteToc.astro';
 import '../../styles/link-card.css';
 import '../../styles/article.css';
 import '../../styles/slashes.css';
@@ -53,7 +53,7 @@ const markdown = post.body ?? '';
   isBlog
   noindex={isUnlisted}
 >
-  <LeftNav slot="left" items={toc} label="目次" />
+  <SiteToc slot="left" items={toc} />
 
   <article
     class="blog-post"

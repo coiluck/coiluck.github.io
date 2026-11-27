@@ -1,5 +1,6 @@
 ---
 import Slashes from './Slashes.astro';
+import '../styles/toc-list.css';
 
 interface Props {
   current: 'home' | 'about' | 'works' | 'blog';
@@ -27,9 +28,9 @@ const sections = [
             {here && !open && <Slashes class="mark" />}
           </a>
           {here && toc.length > 0 && (
-            <ul class="toc">
+            <ul class="toc toc-list">
               {toc.map(({ href, text, depth = 1 }) => (
-                <li class:list={{ sub: depth > 1 }}><a href={href}>{text}</a></li>
+                <li class:list={{ sub: depth > 1 }} style={`--depth: ${depth - 1}`}><a href={href}>{text}</a></li>
               ))}
             </ul>
           )}
@@ -92,45 +93,8 @@ const sections = [
     }
   }
 
-  /* 目次 */
   .toc {
-    display: grid;
-    gap: .2rem;
     margin: .2rem 0 .7rem 1.8rem;
-    list-style: none;
-  }
-  .toc .sub {
-    margin-left: 1rem;
-  }
-  .toc a {
-    position: relative;
-    display: block;
-    width: fit-content;
-    padding-left: .9rem;
-    color: var(--text);
-    font-size: .84rem;
-    line-height: 1.5;
-    text-decoration: none;
-    transition: color .3s, translate .3s;
-  }
-  .toc a::before {
-    content: '#';
-    position: absolute;
-    left: 0;
-    color: var(--accent);
-  }
-  .toc .sub a {
-    color: var(--fg-4);
-    font-size: .8rem;
-  }
-  .toc .sub a::before {
-    content: '-';
-  }
-  @media (hover: hover) {
-    .toc a:hover {
-      color: var(--accent);
-      translate: 3px 0;
-    }
   }
 
   /* 一覧 */
