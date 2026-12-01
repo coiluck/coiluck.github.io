@@ -1,354 +1,434 @@
 ---
-import "@pagefind/default-ui/css/ui.css";
+import Slashes from './Slashes.astro';
 ---
 
 <div class="search-layer"></div>
-<div class="search"></div>
+<div class="search">
+  <div class="search-head">
+    <Slashes />
+    <input
+      class="search-input"
+      type="text"
+      placeholder="ブログ記事を検索"
+      aria-label="ブログ記事を検索"
+      autocomplete="off"
+      enterkeyhint="search"
+    >
+    <button type="button" class="search-close">とじる</button>
+  </div>
+  <div class="search-panel">
+    <div class="search-tags"></div>
+    <ul class="search-list"></ul>
+  </div>
+</div>
 
 
 <script>
-  import { PagefindUI } from "@pagefind/default-ui";
   import { onEveryPage } from '../utils/onEveryPage';
+  import { escapeHtml } from '../utils/escapeHtml';
 
-  // Esc で閉じる。document へのリスナーは遷移のたびに増えないよう1回だけ登録する
-  document.addEventListener('keydown', (e) => {
-    const searchLayer = document.querySelector('.search-layer');
-    const searchContainer = document.querySelector('.search');
-    if (!searchLayer || !searchContainer) return;
-    if (e.key === 'Escape' && searchLayer.classList.contains('focusing')) {
-      const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
-      if (searchInput) {
-        (searchContainer.querySelector('.pagefind-ui__search-clear') as HTMLButtonElement)?.click();
-        searchInput.blur();
-      }
-      searchLayer.classList.remove('focusing');
-      document.body.style.overflow = '';
-    }
+  type FilterCounts = Record<string, Record<string, number>>;
+  type SubResult = { title: string; url: string; excerpt: string; locations: number[] };
+  type ResultData = {
+    url: string;
+    excerpt: string;
+    meta: { title?: string; date?: string };
+    sub_results: SubResult[];
+  };
+  type Pagefind = {
+    options: (opts: object) => Promise<void>;
+    init: () => Promise<void>;
+    filters: () => Promise<FilterCounts>;
+    debouncedSearch: (
+      term: string | null,
+      opts: object,
+      timeout: number,
+    ) => Promise<{ results: { data: () => Promise<ResultData> }[]; filters: FilterCounts } | null>;
+  };
+
+  const PAGEFIND_PATH = '/pagefind/pagefind.js';
+  let pagefindPromise: Promise<Pagefind> | null = null;
+  function loadPagefind(): Promise<Pagefind> {
+    pagefindPromise ??= import(/* @vite-ignore */ PAGEFIND_PATH).then(async (pf: Pagefind) => {
+      await pf.options({ excerptLength: 30 });
+      await pf.init();
+      await pf.filters();
+      return pf;
+    });
+    return pagefindPromise;
+  }
+
+  const formatDate = (date: string) => new Date(date).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
   });
 
+  // タイトルは Pagefind が mark を付けないのでここで囲む
+  function highlight(text: string, term: string): string {
+    const escaped = escapeHtml(text);
+    const words = term.split(/\s+/).filter(Boolean).map((w) => escapeHtml(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!words.length) return escaped;
+    return escaped.replace(new RegExp(words.join('|'), 'gi'), (m) => `<mark>${m}</mark>`);
+  }
+
+  // 見出しの下で一致したときは、その見出しへのリンクと抜粋にする
+  function rowHTML(data: ResultData, term: string): string {
+    const top = term
+      ? [...data.sub_results].sort((a, b) => b.locations.length - a.locations.length)[0]
+      : undefined;
+    const sub = top && top.url.includes('#') ? top : undefined;
+    const excerpt = sub ? `# ${escapeHtml(sub.title)}　${sub.excerpt}` : data.excerpt;
+    const date = data.meta.date ?? '';
+    return `<li>
+      <a class="search-item" href="${escapeHtml(sub ? sub.url : data.url)}">
+        <span class="search-item-title">${highlight(data.meta.title ?? '', term)}</span>
+        <time class="search-item-date" datetime="${escapeHtml(date)}">${date ? formatDate(date) : ''}</time>
+        <span class="search-item-excerpt">${excerpt}</span>
+      </a>
+    </li>`;
+  }
+
   onEveryPage(() => {
-    if (!document.querySelector('.search')) return;
+    const root = document.querySelector<HTMLElement>('.search');
+    const layer = document.querySelector<HTMLElement>('.search-layer');
+    if (!root || !layer) return;
+    const head = root.querySelector<HTMLElement>('.search-head')!;
+    const input = root.querySelector<HTMLInputElement>('.search-input')!;
+    const panel = root.querySelector<HTMLElement>('.search-panel')!;
+    const tagsEl = root.querySelector<HTMLElement>('.search-tags')!;
+    const list = root.querySelector<HTMLElement>('.search-list')!;
+    const selected = new Set<string>();
+    let seq = 0; // 古い検索の結果で上書きしないため
 
-    new PagefindUI({
-      element: ".search",
-      showSubResults: true,
-      showImages: false,
-      showEmptyFilters: true,
-      filters: {
-        "tag": {
-          label: "Tag"
-        }
-      },
-      filterMode: "all",
-      sort: { date: 'desc' },
-      pageSize: 10,
-      excerptLength: 50,
-      translations: {
-        placeholder: 'ブログ記事を検索...',
-        clear_search: 'クリア',
-        load_more: 'More',
-        search_label: '',
-        zero_results: '「[SEARCH_TERM]」に一致する記事は見つかりませんでした',
-        many_results: '「[SEARCH_TERM]」の検索結果: [COUNT] 件',
-        one_result: '「[SEARCH_TERM]」の検索結果: [COUNT] 件',
-        searching: '「[SEARCH_TERM]」を検索しています...',
-      },
-      debounceTimeoutMs: 400,
-    });
-
-    // フォーカス用
-    const searchLayer = document.querySelector('.search-layer');
-    const searchContainer = document.querySelector('.search');
-
-    if (searchLayer && searchContainer) {
-      const observer = new MutationObserver(() => {
-        const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
-
-        if (searchInput && !searchInput.dataset.listenerAttached) {
-          searchInput.dataset.listenerAttached = 'true';
-
-          // フォーカスしたとき
-          searchInput.addEventListener('focusin', () => {
-            searchLayer.classList.add('focusing');
-            document.body.style.overflow = 'hidden';
-            const targetDOMRect = searchInput.getBoundingClientRect();
-            const targetTop = targetDOMRect.top + window.pageYOffset - 20; // 20pxは上の余白
-            window.scrollTo({
-              top: targetTop,
-              behavior: 'smooth'
-            });
-          });
-
-          searchInput.addEventListener('input', () => {
-            if (searchInput.value === '') {
-              const filterBlock = searchContainer.querySelector('.pagefind-ui__filter-block') as HTMLDetailsElement;
-              if (filterBlock) {
-                filterBlock.open = false;
-              }
-            }
-          });
-        }
-      });
-
-      // 要素を生成するのを監視
-      observer.observe(searchContainer, {
-        childList: true,
-        subtree: true
-      });
-
-      searchLayer.addEventListener('click', () => {
-        const searchInput = searchContainer.querySelector('.pagefind-ui__search-input') as HTMLInputElement;
-        if (searchInput) {
-          (searchContainer.querySelector('.pagefind-ui__search-clear') as HTMLButtonElement).click();
-          searchInput.blur();
-        }
-        document.body.style.overflow = '';
-        searchLayer.classList.remove('focusing');
-      });
+    function renderTags(counts: Record<string, number>) {
+      tagsEl.innerHTML = Object.keys(counts).map((tag) => {
+        const pressed = selected.has(tag);
+        const n = counts[tag] ?? 0;
+        return `<button type="button" class="search-tag" data-tag="${escapeHtml(tag)}" aria-pressed="${pressed}"${n === 0 && !pressed ? ' data-empty' : ''}>${escapeHtml(tag)}<span class="search-tag-count">${n}</span></button>`;
+      }).join('');
     }
+
+    async function update() {
+      const my = ++seq;
+      const term = input.value.trim();
+      const tags = [...selected];
+      const pagefind = await loadPagefind();
+      if (!term && !tags.length) {
+        const total = await pagefind.filters();
+        if (my !== seq) return;
+        renderTags(total.tag ?? {});
+        list.innerHTML = '';
+        return;
+      }
+      const search = await pagefind.debouncedSearch(
+        term || null,
+        { filters: tags.length ? { tag: { all: tags } } : {}, sort: { date: 'desc' } },
+        300,
+      );
+      if (!search || my !== seq) return;
+      const results = await Promise.all(search.results.map((r) => r.data()));
+      if (my !== seq) return;
+      renderTags(search.filters.tag ?? {});
+      list.innerHTML = results.length
+        ? `<li class="search-group">検索結果<span class="search-count">${results.length} 件</span></li>`
+          + results.map((data) => rowHTML(data, term)).join('')
+        : `<li class="search-empty">${term ? `「${escapeHtml(term)}」に` : '条件に'}一致する記事は見つかりませんでした</li>`;
+    }
+
+    function open() {
+      if (root!.classList.contains('is-open')) return;
+      root!.classList.add('is-open');
+      layer!.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      const top = root!.getBoundingClientRect().top + window.scrollY - 20;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      const headTop = top + 20 - Math.min(top, maxScroll); // スクロールしきれない短いページ用
+      panel.style.maxHeight = `${window.innerHeight - headTop - head.offsetHeight - 20}px`;
+      window.scrollTo({ top, behavior: 'smooth' });
+      update();
+    }
+    function close() {
+      root!.classList.remove('is-open');
+      layer!.classList.remove('is-open');
+      document.body.style.overflow = '';
+      input.blur();
+    }
+
+    input.addEventListener('focus', open);
+    input.addEventListener('input', update);
+    root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.isComposing) close(); });
+    root.querySelector('.search-close')!.addEventListener('click', close);
+    layer.addEventListener('click', close);
+    tagsEl.addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-tag]');
+      if (!button) return;
+      const tag = button.dataset.tag!;
+      if (selected.has(tag)) selected.delete(tag);
+      else selected.add(tag);
+      update();
+    });
+    list.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('.search-item')) close();
+    });
   });
 </script>
 
 <style is:global>
-  :root {
-    --pagefind-ui-font: inherit;
-  }
   .search-layer {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0);
-    transition: all 0.3s ease-in-out;
+    inset: 0;
     pointer-events: none;
+    transition: background-color .3s, backdrop-filter .3s;
   }
-  .search-layer.focusing {
-    background: rgb(from var(--bg) r g b / 0.5);
+  .search-layer.is-open {
+    z-index: 999;
+    background-color: rgb(from var(--bg) r g b / .5);
     backdrop-filter: blur(5px);
     pointer-events: auto;
-    z-index: 999;
   }
   .search {
     position: relative;
+    z-index: 1000;
     width: 90%;
     margin: 40px auto;
-    z-index: 1000;
-  }
-  .search .pagefind-ui__form {
-    outline: none;
-  }
-  .search .pagefind-ui__form::before {
-    background-color: var(--fg-2);
-    opacity: 1;
-  }
-  .search .pagefind-ui__search-input {
-    outline: none;
-    color: var(--text);
-    font-size: 1rem;
-    font-weight: var(--fw-bold);
-    border: 2px solid var(--fg-2);
-    border-radius: calc(64px * 0.8 * 0.5);
-    background: transparent;
-    transition: all 0.3s ease-in-out;
-  }
-  .search .pagefind-ui__search-input::placeholder {
-    color: var(--text);
-    font-weight: var(--fw-normal);
-    opacity: 0.5;
-  }
-  .search .pagefind-ui__search-input[type="text"] {
-    color: var(--text);
-    backdrop-filter: blur(1px);
-    font-weight: var(--fw-normal);
-  }
-  .search .pagefind-ui__search-input[type="text"]:focus {
-    border: 2px solid var(--text);
-  }
-  .search .pagefind-ui__search-clear {
-    color: var(--text);
-    background: transparent;
-    border: none;
-  }
-  .search .pagefind-ui__message {
-    padding: 10px 0;
-    color: var(--text);
-    font-weight: var(--fw-normal);
-  }
-  .search .pagefind-ui__drawer {
-    position: absolute;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-  .search .pagefind-ui__results-area {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-  }
-  .search .pagefind-ui__results-area:has(.pagefind-ui__button)::after {
-    content: '';
-    display: block;
-    position: sticky;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 150px;
-    background: linear-gradient(to bottom,
-      transparent 0%,
-      rgb(from var(--bg) r g b / 0.7) 40%,
-      rgb(from var(--bg) r g b / 0.95) 100%
-    );
-    pointer-events: none;
-    z-index: 1;
   }
 
-  .search .pagefind-ui__results {
-    max-height: 100vh;
-    overflow-y: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    padding-bottom: 300px;
-  }
-  .search .pagefind-ui__results::-webkit-scrollbar {
-    display: none;
-  }
-  .search .pagefind-ui__results .pagefind-ui__result {
-    padding: 20px 0;
-    border-top: 1px solid var(--fg-3);
-    border-bottom: none !important;
-  }
-  .search .pagefind-ui__result .pagefind-ui__result-inner {
-    margin: 0;
-  }
-  .search .pagefind-ui__results .pagefind-ui__result .pagefind-ui__result-inner p {
-    color: var(--text);
-  }
-  .search .pagefind-ui__results .pagefind-ui__result .pagefind-ui__result-excerpt {
-    font-weight: var(--fw-normal);
-  }
-  :root[data-theme="dark"] .search .pagefind-ui__results .pagefind-ui__result .pagefind-ui__result-inner p a {
-    color: var(--text);
-  }
-  .search .pagefind-ui__result-inner p mark {
-    color: var(--text-dark);
-    background: var(--marker);
-  }
-  .pagefind-ui__result-inner .pagefind-ui__result-tags .pagefind-ui__result-tag {
-    color: var(--fg-3);
-    font-size: .7rem;
-    background: none;
-  }
-  .search .pagefind-ui__button,
-  .search .pagefind-ui__button:hover {
-    color: var(--bg);
-    background: var(--text);
-    border: none;
-    transition: none;
-  }
-  .search .pagefind-ui__button {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: 20px;
-    width: 70%;
-    z-index: 2;
-  }
-  @media (max-width: 768px) {
-    .search .pagefind-ui__button {
-      width: 90%;
-    }
-  }
-  /* filter */
-  .search .pagefind-ui__filter-panel {
-    position: relative;
-    margin-top: 10px;
-  }
-  .search .pagefind-ui__filter-block {
-    position: absolute;
-    width: 100%;
-    border-bottom: none !important;
-    border: 1px solid var(--fg-3) !important;
-    border-radius: 8px;
-    backdrop-filter: blur(5px);
-    background: rgb(from var(--bg) r g b / 0.8);
-    user-select: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    z-index: 1;
-  }
-  .search .pagefind-ui__filter-block summary {
-    color: var(--text);
-    font-weight: var(--fw-bold);
-    cursor: pointer;
-    padding: 10px;
-    list-style: none;
-  }
-  .search .pagefind-ui__filter-block summary::-webkit-details-marker {
-    display: none;
-  }
-  .search .pagefind-ui__filter-block summary::before {
-    content: '▶ ';
-    display: inline-block;
-    margin-right: 1rem;
-    transition: transform 0.3s;
-  }
-  .search .pagefind-ui__filter-block[open] summary::before {
-    transform: rotate(90deg);
-  }
-  .search .pagefind-ui__filter-block summary::after {
-    right: 20px !important;
-  }
-  .search .pagefind-ui__filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 15px !important;
-  }
-  .search .pagefind-ui__filter-value {
+  /* 検索欄 */
+  .search-head {
     display: flex;
     align-items: center;
+    gap: .9rem;
+    height: 3.4rem;
+    padding: 0 1rem;
+    background-color: rgb(from var(--bg-mild) r g b / .35);
+    border: 1.5px solid transparent;
+    border-bottom-color: var(--fg-2);
+    transition: background-color .3s, border-color .3s;
+  }
+  @media (hover: hover) {
+    .search:not(.is-open) .search-head:hover {
+      border-bottom-color: var(--text);
+    }
+  }
+  .search.is-open .search-head {
+    background-color: var(--bg);
+    border-color: var(--text);
+    border-bottom-color: var(--fg-2);
+  }
+  .search-head .slashes {
+    flex-shrink: 0;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+    font: inherit;
+    font-size: 1.1rem;
+    background: none;
+    border: none;
+    outline: none;
+  }
+  .search-input::placeholder {
+    color: var(--fg-3);
+  }
+  .search-close {
+    display: none;
+    flex-shrink: 0;
+    padding: .05rem .7rem;
+    color: var(--fg-4);
+    font: inherit;
+    font-size: .8rem;
+    background: none;
+    border: 1px solid var(--fg-2);
+    cursor: pointer;
+    transition: color .2s, border-color .2s;
+  }
+  .search.is-open .search-close {
+    display: block;
+  }
+  @media (hover: hover) {
+    .search-close:hover {
+      color: var(--text);
+      border-color: var(--text);
+    }
+  }
+
+  /* 結果 */
+  .search-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+    border: 1.5px solid var(--text);
+    border-top: none;
+    box-shadow: 0 18px 30px rgb(0 0 0 / .12);
+    opacity: 0;
+    translate: 0 -6px;
+    pointer-events: none;
+    transition: opacity .25s, translate .25s;
+  }
+  .search.is-open .search-panel {
+    opacity: 1;
+    translate: 0 0;
+    pointer-events: auto;
+  }
+
+  /* タグ */
+  .search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: .7rem 1.2rem;
+  }
+  .search-tags:not(:empty):has(+ .search-list:not(:empty)) {
+    border-bottom: 1px solid var(--fg-1);
+  }
+  .search-tags:empty {
+    display: none;
+  }
+  .search-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .35em;
+    padding: 2px 8px;
+    color: var(--text);
+    font: inherit;
+    font-size: .85rem;
+    font-style: italic;
+    background-color: rgb(from var(--accent) r g b / .1);
+    border: 1px solid var(--accent);
+    cursor: pointer;
+    transition: background-color .2s, color .2s, opacity .2s;
+  }
+  .search-tag::before {
+    content: '#';
+    color: var(--accent);
+  }
+  .search-tag-count {
+    color: var(--fg-3);
+    font-size: .7rem;
+    font-style: normal;
+  }
+  .search-tag[aria-pressed="true"] {
+    color: var(--text-dark);
+    background-color: var(--accent);
+  }
+  .search-tag[aria-pressed="true"]::before {
+    color: var(--text-dark);
+  }
+  .search-tag[aria-pressed="true"] .search-tag-count {
+    color: rgb(from var(--text-dark) r g b / .6);
+  }
+  .search-tag[data-empty] {
+    opacity: .35;
+  }
+  @media (hover: hover) {
+    .search-tag:hover {
+      background-color: rgb(from var(--accent) r g b / .25);
+    }
+    .search-tag[aria-pressed="true"]:hover {
+      background-color: var(--accent);
+    }
+  }
+
+  /* 一覧 */
+  .search-list {
+    padding: .3rem 0 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+  .search-list:empty {
+    display: none;
+  }
+  .search-group {
+    display: flex;
+    align-items: baseline;
+    gap: .7rem;
+    padding: .5rem 1.2rem .25rem;
+    color: var(--fg-3);
+    font-size: .72rem;
+    letter-spacing: .14em;
+  }
+  .search-count {
+    color: var(--fg-4);
+    letter-spacing: normal;
+  }
+  .search-item {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .1rem .9rem;
+    padding: .6rem 1.2rem;
+    overflow: hidden;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .search-item::before {
+    content: '';
+    position: absolute;
+    inset: 0 -2rem;
+    z-index: -1;
+    background-color: rgb(from var(--accent) r g b / .18);
+    transform: skewX(-24deg) translateX(-105%);
+    transition: transform .35s;
+  }
+  @media (hover: hover) {
+    .search-item:hover::before {
+      transform: skewX(-24deg) translateX(0);
+    }
+  }
+  .search-item-title {
+    overflow: hidden;
+    font-weight: var(--fw-bold);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .search-item-date {
+    color: var(--fg-4);
+    font-size: .75rem;
+    white-space: nowrap;
+  }
+  .search-item-excerpt {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--fg-4);
+    font-size: .8rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .search-empty {
+    padding: 2.5rem 1.2rem;
+    color: var(--fg-4);
+    text-align: center;
+  }
+  .search mark {
+    padding: 0 .1em;
+    color: var(--text-dark);
+    background-color: var(--marker);
+  }
+  :root[data-theme="dark"] .search mark {
     color: var(--text);
   }
-  .search .pagefind-ui__filter-checkbox {
-    margin-right: 0.5rem;
-    cursor: pointer;
-  }
-  .search .pagefind-ui__filter-name {
-    cursor: pointer;
-  }
-  .search .pagefind-ui__filter-group .pagefind-ui__filter-value .pagefind-ui__filter-label {
-    font-weight: var(--fw-normal);
-  }
-  details {
-    /* 中身のスタイル */
-    &::details-content {
-      transition:
-        height 0.2s linear,
-        opacity 0.2s linear,
-        content-visibility 0.2s linear allow-discrete;
-      height: 0;
-      opacity: 0;
-      overflow: clip;
+
+  @media (max-width: 768px) {
+    .search-head {
+      gap: .7rem;
     }
-    /* 中身（開いている時）*/
-    &[open]::details-content {
-      opacity: 1;
+    .search-tags {
+      padding: .7rem 1rem;
     }
-  }
-  @supports (interpolate-size: allow-keywords) {
-    :root {
-      interpolate-size: allow-keywords; /* height:0（数値型） → auto（文字型） のアニメーションを可能にするための指定 */
-    }
-    details[open]::details-content {
-      height: auto;
-    }
-  }
-  /* height:0→autoへのアニメーションが対応していない場合 */
-  @supports not (interpolate-size: allow-keywords) {
-    details {
-      transition: none;
+    .search-group,
+    .search-item {
+      padding-inline: 1rem;
     }
   }
 </style>

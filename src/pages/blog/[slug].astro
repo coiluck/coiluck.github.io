@@ -62,9 +62,9 @@ const markdown = post.body ?? '';
     data-pagefind-sort={isUnlisted ? undefined : `date:${date}`}
   >
     <header class="post-head">
-      <FormattedDate date={date} transitionName={postTransitionName('date', slug)} />
+      <FormattedDate date={date} transitionName={postTransitionName('date', slug)} data-pagefind-ignore />
       <h1 class="post-title" style={postMorphStyle(postTransitionName('title', slug))}>{title}</h1>
-      <div class="post-sub">
+      <div class="post-sub" data-pagefind-ignore>
         <Tags tagsArr={tags} isLink={true} class="post-tags" transitionName={(tag) => postTagTransitionName(tag, slug)} />
         <button id="copy" class="copy-md" data-markdown={markdown} title="Copy as Markdown">
           <svg class="copy-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

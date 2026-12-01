@@ -6,7 +6,8 @@ interface Props {
   transitionName?: string;
 }
 
-const { date, transitionName } = Astro.props;
+// rest は data-pagefind-ignore などの属性を受け取るため
+const { date, transitionName, ...rest } = Astro.props;
 
 const display = new Date(date).toLocaleDateString('en-US', {
   month: 'short',
@@ -19,6 +20,7 @@ const display = new Date(date).toLocaleDateString('en-US', {
   class="date"
   datetime={date}
   style={transitionName ? postMorphStyle(transitionName) : undefined}
+  {...rest}
 >
   {display}
 </time>
