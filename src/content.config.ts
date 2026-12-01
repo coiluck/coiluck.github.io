@@ -34,14 +34,14 @@ const works = defineCollection({
     pattern: "**/*.{yaml,yml}",
     base: "./src/content/works"
   }),
-  schema: z.object({
+  schema: z.array(z.object({
     title: z.string(),
     description: z.string(),
     published_date: z.date(),
     updated_date: z.date().optional(),
     tags: z.array(z.string()).default([]),
     url: z.string(),
-  }),
+  })),
 });
 
 const links = defineCollection({

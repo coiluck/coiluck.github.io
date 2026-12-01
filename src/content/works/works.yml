@@ -1,0 +1,165 @@
+- title: "氷途"
+  description: "ソシャゲ"
+  published_date: 2026-11-18
+  updated_date: 2026-11-30
+  tags:
+    - "game"
+    - "web"
+  url: "https://coiluck.github.io/project-glacia/"
+
+- title: "SymPony Music"
+  description: "ローカル音楽再生アプリ（進化版）"
+  published_date: 2026-05-17
+  updated_date: 2026-05-24
+  tags:
+    - "tools"
+    - "exe-app"
+    - "apk"
+  url: "https://github.com/coiluck/kokone-music-for-mobile/releases/"
+
+- title: "きょだいぬ"
+  description: "横スクロールゲーム"
+  published_date: 2026-05-10
+  updated_date: 2026-05-11
+  tags:
+    - "game"
+    - "web"
+  url: "https://coiluck.github.io/big-dog/"
+
+- title: "Dreams of the Defeated"
+  description: "戦争シミュレーションゲーム"
+  published_date: 2026-04-15
+  tags:
+    - "game"
+    - "exe-app"
+  url: "https://github.com/coiluck/dreams-of-the-defeated/releases/"
+
+- title: "ツクヨミスイッチ"
+  description: "TSノベルゲーム"
+  published_date: 2026-03-01
+  tags:
+    - "game"
+    - "novel-game"
+    - "exe-app"
+  url: "https://www.dlsite.com/ai/work/=/product_id/RJ01575101.html"
+
+- title: "Kokone Books"
+  description: "読み終わった本の管理アプリ"
+  published_date: 2026-02-01
+  tags:
+    - "tools"
+    - "exe-app"
+  url: "https://github.com/coiluck/kokone-books/releases/"
+
+- title: "国境しりとり（アプリ）"
+  description: "接している国を交互に言い合うゲーム"
+  published_date: 2026-01-05
+  updated_date: 2026-05-18
+  tags:
+    - "game"
+    - "exe-app"
+    - "apk"
+  url: "https://github.com/coiluck/CountryChainApp/releases/"
+
+- title: "Kokone Music"
+  description: "ローカル音楽再生アプリ"
+  published_date: 2025-12-09
+  updated_date: 2026-01-19
+  tags:
+    - "tools"
+    - "exe-app"
+  url: "https://github.com/coiluck/kokone-music/releases/"
+
+- title: "六面天運"
+  description: "ダイスをそろえて戦うローグライクゲーム"
+  published_date: 2025-10-10
+  updated_date: 2025-11-19
+  tags:
+    - "game"
+    - "rogue-like"
+    - "exe-app"
+  url: "https://github.com/coiluck/DiceMonster/releases/"
+
+- title: "蒼の最果てと水平線"
+  description: "海の世界のノベルゲーム"
+  published_date: 2025-09-17
+  updated_date: 2025-09-20
+  tags:
+    - "game"
+    - "novel-game"
+    - "web"
+  url: "https://coiluck.github.io/BlueHorizon/"
+
+- title: "自然共鳴"
+  description: "ローグライクカードゲーム"
+  published_date: 2025-07-17
+  updated_date: 2025-10-12
+  tags:
+    - "game"
+    - "rogue-like"
+    - "web"
+  url: "https://coiluck.github.io/ElementResonance/"
+
+- title: "歴史の扉"
+  description: "人物の年代を比べるゲーム"
+  published_date: 2025-06-01
+  updated_date: 2026-03-28
+  tags:
+    - "game"
+    - "web"
+  url: "https://coiluck.github.io/history-game/"
+
+- title: "陽の沈む場所"
+  description: "月面を開発するノベルゲーム"
+  published_date: 2025-04-21
+  updated_date: 2025-05-15
+  tags:
+    - "game"
+    - "novel-game"
+    - "web"
+  url: "https://coiluck.github.io/SinkendenSonne/"
+
+- title: "国境しりとり"
+  description: "接している国を交互に言い合うゲーム"
+  published_date: 2025-04-01
+  updated_date: 2026-11-08
+  tags:
+    - "game"
+    - "web"
+  url: "https://coiluck.github.io/CountryChain/"
+
+- title: "真の江戸っ子になれ！"
+  description: "お金を使い切るゲーム"
+  published_date: 2025-03-19
+  updated_date: 2026-04-30
+  tags:
+    - "game"
+    - "web"
+  url: "https://coiluck.github.io/truth-edokko/"
+
+- title: "アーニャのお仕事体験記"
+  description: "ギャグノベルゲーム"
+  published_date: 2024-11-26
+  updated_date: 2025-07-01
+  tags:
+    - "game"
+    - "novel-game"
+    - "web"
+  url: "https://coiluck.github.io/anya/"
+
+- title: "絶対に決める"
+  description: "何か決めたいとき用"
+  published_date: 2024-11-15
+  updated_date: 2026-03-01
+  tags:
+    - "tools"
+    - "web"
+  url: "https://coiluck.github.io/nongenerate-generater/"
+
+- title: "個人サイト"
+  description: "このサイト"
+  published_date: 2023-12-23
+  updated_date: 2026-09-09
+  tags:
+    - "web"
+  url: "https://coiluck.github.io/"

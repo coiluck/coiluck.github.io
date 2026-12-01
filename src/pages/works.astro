@@ -8,17 +8,18 @@ import { Image } from 'astro:assets';
 import worksImage from '../assets/images/works.avif';
 
 import { getCollection } from 'astro:content';
-const allWorks = await getCollection('works');
+const worksEntry = await getCollection('works');
+const allWorks = worksEntry.flatMap(entry => entry.data);
 
 const sortedWorks = allWorks.sort((a, b) => {
-  const dateA = a.data.published_date.getTime();
-  const dateB = b.data.published_date.getTime();
+  const dateA = a.published_date.getTime();
+  const dateB = b.published_date.getTime();
   return dateB - dateA;
 });
 
 const groups = new Map<number, typeof sortedWorks>();
 for (const work of sortedWorks) {
-  const year = work.data.published_date.getUTCFullYear();
+  const year = work.published_date.getUTCFullYear();
   groups.set(year, [...(groups.get(year) ?? []), work]);
 }
 const worksByYear = [...groups];
@@ -48,19 +49,19 @@ const worksByYear = [...groups];
           <ol class="timeline">
             {works.map((work) => (
               <li>
-                <a class="timeline-item marker-trigger" href={work.data.url} target="_blank" rel="noopener noreferrer">
+                <a class="timeline-item marker-trigger" href={work.url} target="_blank" rel="noopener noreferrer">
                   <time class="timeline-date">
-                    {(work.data.published_date).toLocaleDateString('en-US', {
+                    {(work.published_date).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       timeZone: 'UTC'
                     })}
                   </time>
-                  <span class="timeline-title marker">{work.data.title}</span>
-                  {work.data.tags.length > 0 && (
-                    <Tags tagsArr={work.data.tags} isLink={false} class="timeline-tags" />
+                  <span class="timeline-title marker">{work.title}</span>
+                  {work.tags.length > 0 && (
+                    <Tags tagsArr={work.tags} isLink={false} class="timeline-tags" />
                   )}
-                  <span class="timeline-description">{work.data.description}</span>
+                  <span class="timeline-description">{work.description}</span>
                 </a>
               </li>
             ))}
