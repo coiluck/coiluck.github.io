@@ -1,0 +1,8 @@
+.global-text-link[target="_blank"]::after {
+  content: "";
+  margin: 0 .2em;
+  padding-left: .6em;
+  padding-bottom: .3em;
+  background-color: currentcolor;
+  mask: url("../assets/images/external.svg") center / .8em no-repeat;
+}

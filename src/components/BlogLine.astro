@@ -53,30 +53,30 @@ const { pcSize, smSize, isNeedMargin, side = 'left' } = Astro.props;
   }
 
   /* スラッシュ（形は Slashes.astro）。見えたら下から順番に出す。i は Slashes の中なので :global */
-  .is-right :global(.slashes) {
+  .is-right :global(.global-slashes) {
     flex-direction: row-reverse;
   }
-  .blog-line :global(.slashes i) {
+  .blog-line :global(.global-slashes i) {
     transform: translateY(6px) skewX(-25deg);
     opacity: 0;
     transition: opacity .3s, transform .3s;
   }
-  .blog-line.is-visible :global(.slashes i) {
+  .blog-line.is-visible :global(.global-slashes i) {
     opacity: 1;
     transform: skewX(-25deg);
   }
-  .blog-line.is-visible :global(.slashes i:nth-child(2)) {
+  .blog-line.is-visible :global(.global-slashes i:nth-child(2)) {
     opacity: .6;
     transition-delay: .08s;
   }
-  .blog-line.is-visible :global(.slashes i:nth-child(3)) {
+  .blog-line.is-visible :global(.global-slashes i:nth-child(3)) {
     opacity: .3;
     transition-delay: .16s;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .blog-line::after,
-    .blog-line :global(.slashes i) {
+    .blog-line :global(.global-slashes i) {
       transition: none;
     }
   }

@@ -4,6 +4,9 @@ import Topbar from '../components/Topbar.astro';
 import Live2D from '../components/Live2D.astro';
 import '@fontsource/kiwi-maru/300.css';
 import '@fontsource/kiwi-maru/500.css';
+import '../styles/global-free.css';
+import '../styles/global-text-link.css';
+import '../styles/global-marker.css';
 
 const siteTitle = import.meta.env.SITE_TITLE;
 
@@ -161,40 +164,9 @@ const ogUrl = new URL(Astro.url.pathname, Astro.site).toString();
       h1, h2, h3, h4, h5, h6, strong, b, th {
         font-weight: var(--fw-bold);
       }
-      img:not(.free) {
-        user-select: none;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        -ms-user-select: none;
-        -webkit-user-drag: none;
-        -khtml-user-drag: none;
-        -moz-user-drag: none;
-        -o-user-drag: none;
-      }
       a {
         color: var(--link);
         text-underline-offset: .2rem;
-      }
-      .prose a[target="_blank"]:not(.link-card)::after,
-      .text-link[target="_blank"]::after {
-        content: "";
-        margin: 0 .2em;
-        padding-left: .6em;
-        padding-bottom: .3em;
-        background-color: currentcolor;
-        mask: url("../assets/images/external.svg") center / .8em no-repeat;
-      }
-      .marker {
-        width: fit-content;
-        background: linear-gradient(currentcolor, currentcolor) left bottom / 100% 2px no-repeat,
-          linear-gradient(var(--marker), var(--marker)) right 60% / 0 .8em no-repeat;
-        transition: background-size .4s;
-      }
-      @media (hover: hover) {
-        .marker-trigger:hover .marker {
-          background-position: right bottom, left 60%;
-          background-size: 0 2px, 100% .8em;
-        }
       }
     </style>
   </head>

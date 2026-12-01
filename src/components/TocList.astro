@@ -1,0 +1,56 @@
+---
+interface Props {
+  items: { href: string; text: string; depth?: number }[];
+  class?: string;
+}
+
+const { items, class: className, ...rest } = Astro.props;
+---
+<ul class:list={['toc-list', className]} {...rest}>
+  {items.map(({ href, text, depth = 1 }) => (
+    <li class:list={{ sub: depth > 1 }} style={`--depth: ${depth - 1}`}>
+      <a href={href}>{text}</a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .toc-list {
+    display: grid;
+    gap: .3rem;
+    list-style: none;
+  }
+  .toc-list li {
+    margin-left: calc(var(--depth, 0) * 1rem);
+  }
+  .toc-list a {
+    position: relative;
+    display: block;
+    width: fit-content;
+    padding-left: 1rem;
+    color: var(--text);
+    font-size: .8rem;
+    text-decoration: none;
+    transition: all .3s;
+  }
+  .toc-list a::before {
+    content: '#';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+  .toc-list .sub a {
+    padding-left: .7rem;
+    color: var(--fg-4);
+    font-size: .8rem;
+  }
+  .toc-list .sub a::before {
+    content: '-';
+  }
+  @media (hover: hover) {
+    .toc-list a:hover {
+      color: var(--accent);
+      translate: 3px 0;
+    }
+  }
+</style>

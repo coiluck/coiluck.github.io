@@ -1,5 +1,5 @@
 ---
-import '../styles/slashes.css';
+import '../styles/global-slashes.css';
 
 interface Props {
   class?: string;
@@ -7,4 +7,4 @@ interface Props {
 
 const { class: className, ...rest } = Astro.props;
 ---
-<span class:list={['slashes', className]} aria-hidden="true" {...rest}><i></i><i></i><i></i></span>
+<span class:list={['global-slashes', className]} aria-hidden="true" {...rest}><i></i><i></i><i></i></span>

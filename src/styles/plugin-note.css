@@ -11,7 +11,7 @@
 .prose aside.note > * {
   grid-column: 2;
 }
-.prose aside.note > .slashes {
+.prose aside.note > .global-slashes {
   grid-column: 1;
   padding-top: .1rem;
 }

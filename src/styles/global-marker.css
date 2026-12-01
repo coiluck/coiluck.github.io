@@ -1,0 +1,12 @@
+.global-marker {
+  width: fit-content;
+  background: linear-gradient(currentcolor, currentcolor) left bottom / 100% 2px no-repeat,
+    linear-gradient(var(--marker), var(--marker)) right 60% / 0 .8em no-repeat;
+  transition: background-size .4s;
+}
+@media (hover: hover) {
+  .global-marker-trigger:hover .global-marker {
+    background-position: right bottom, left 60%;
+    background-size: 0 2px, 100% .8em;
+  }
+}

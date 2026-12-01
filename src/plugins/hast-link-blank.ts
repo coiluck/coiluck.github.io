@@ -9,6 +9,7 @@ const hastLinkBlank = defineHastPlugin({
       if (typeof href === "string" && href.startsWith("http")) {
         ctx.setProperty(node, "target", "_blank");
         ctx.setProperty(node, "rel", "noopener noreferrer");
+        ctx.setProperty(node, "className", ["global-text-link"]);
       }
     },
   },

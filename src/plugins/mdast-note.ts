@@ -12,7 +12,7 @@ satteri の directive 機能で `:::warn` は containerDirective
 
 ```html
 <aside class="note note--warn">
-  <span class="slashes" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span class="global-slashes" aria-hidden="true"><i></i><i></i><i></i></span>
   <p>this is the content</p>
 </aside>
 ```
@@ -22,7 +22,7 @@ satteri の directive 機能で `:::warn` は containerDirective
 
 import { defineMdastPlugin } from "satteri";
 
-const SLASHES_HTML = '<span class="slashes" aria-hidden="true"><i></i><i></i><i></i></span>';
+const SLASHES_HTML = '<span class="global-slashes" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 const VALID_NOTE_TYPE_ARRAY = ["info", "warn", "alert"] as const;
 type NoteType = (typeof VALID_NOTE_TYPE_ARRAY)[number];

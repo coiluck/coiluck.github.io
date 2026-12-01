@@ -1,6 +1,6 @@
 ---
 import Slashes from './Slashes.astro';
-import '../styles/toc-list.css';
+import TocList from './TocList.astro';
 
 interface Props {
   current: 'home' | 'about' | 'works' | 'blog';
@@ -28,11 +28,7 @@ const sections = [
             {here && !open && <Slashes class="mark" />}
           </a>
           {here && toc.length > 0 && (
-            <ul class="toc toc-list">
-              {toc.map(({ href, text, depth = 1 }) => (
-                <li class:list={{ sub: depth > 1 }} style={`--depth: ${depth - 1}`}><a href={href}>{text}</a></li>
-              ))}
-            </ul>
+            <TocList class="toc" items={toc} />
           )}
           {open && <p class="location"><span aria-current="page">{location}</span></p>}
         </li>

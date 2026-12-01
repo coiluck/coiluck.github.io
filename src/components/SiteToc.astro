@@ -1,6 +1,6 @@
 ---
 import Slashes from './Slashes.astro';
-import '../styles/toc-list.css';
+import TocList from './TocList.astro';
 
 interface Props {
   items: { href: string; text: string; depth?: number }[];
@@ -12,13 +12,7 @@ const { items } = Astro.props;
     <span class="label">目次</span>
     <span class="line"><Slashes /></span>
   </div>
-  <ul class="toc-list">
-    {items.map(({ href, text, depth = 1 }) => (
-      <li class:list={{ sub: depth > 1 }} style={`--depth: ${depth - 1}`}>
-        <a href={href}>{text}</a>
-      </li>
-    ))}
-  </ul>
+  <TocList items={items} />
 </nav>
 
 <style>

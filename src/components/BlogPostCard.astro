@@ -13,14 +13,14 @@ const { post } = Astro.props;
 const { slug, title, tags, date } = getPostMetadata(post);
 const { excerpt } = post;
 ---
-<article class="blog-post-item marker-trigger" data-slug={slug}>
+<article class="blog-post-item global-marker-trigger" data-slug={slug}>
   <div class="meta">
     <FormattedDate date={date} />
     {tags.length > 0 && (
       <Tags tagsArr={tags} isLink={true} class="card-tags" />
     )}
   </div>
-  <h3 class="marker"><a href={postPath(slug)} class="title-link">{title}</a></h3>
+  <h3 class="global-marker"><a href={postPath(slug)} class="title-link">{title}</a></h3>
   {excerpt && (
     <p class="excerpt">{excerpt}</p>
   )}

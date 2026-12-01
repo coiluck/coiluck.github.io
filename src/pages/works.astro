@@ -49,7 +49,7 @@ const worksByYear = [...groups];
           <ol class="timeline">
             {works.map((work) => (
               <li>
-                <a class="timeline-item marker-trigger" href={work.url} target="_blank" rel="noopener noreferrer">
+                <a class="timeline-item global-marker-trigger" href={work.url} target="_blank" rel="noopener noreferrer">
                   <time class="timeline-date">
                     {(work.published_date).toLocaleDateString('en-US', {
                       month: 'short',
@@ -57,7 +57,7 @@ const worksByYear = [...groups];
                       timeZone: 'UTC'
                     })}
                   </time>
-                  <span class="timeline-title marker">{work.title}</span>
+                  <span class="timeline-title global-marker">{work.title}</span>
                   {work.tags.length > 0 && (
                     <Tags tagsArr={work.tags} isLink={false} class="timeline-tags" />
                   )}
