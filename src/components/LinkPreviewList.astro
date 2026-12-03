@@ -29,12 +29,12 @@ const { links } = Astro.props;
 <style>
   .links-box {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     column-gap: 2rem;
   }
-  @media (min-width: 768px) {
+  @media (max-width: 768px) {
     .links-box {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
     }
   }
 
@@ -51,12 +51,13 @@ const { links } = Astro.props;
     border-bottom: 1px solid var(--fg-2);
     overflow: hidden;
   }
-  .link-preview-box:first-child {
+  .link-preview-box:first-child,
+  .link-preview-box:nth-child(2) {
     border-top: 1px solid var(--fg-2);
   }
-  @media (min-width: 768px) {
+  @media (max-width: 768px) {
     .link-preview-box:nth-child(2) {
-      border-top: 1px solid var(--fg-2);
+      border-top: none;
     }
   }
   .link-preview-box::before {
