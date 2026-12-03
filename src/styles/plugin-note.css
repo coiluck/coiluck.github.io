@@ -7,6 +7,7 @@
   gap: .5rem .8rem;
   padding: .7rem .4rem;
   border-block: 1px solid var(--note-color);
+  background: rgb(from var(--note-color) r g b / .15);
 }
 .prose aside.note > * {
   grid-column: 2;
